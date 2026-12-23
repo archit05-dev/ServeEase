@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { authService } from '../services/authService'
 import BrandLogo from '../components/BrandLogo'
 import Button from '../components/Button'
 import FormField from '../components/FormField'
 
 function Login() {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const redirectTarget = location.state?.from || ''
+
   const [showResetNotice, setShowResetNotice] = useState(false)
   const [formData, setFormData] = useState({
     email: '',
@@ -89,6 +93,10 @@ function Login() {
 
       setLoggedInUser(result.user)
       setFormData({ email: '', password: '', remember: false })
+
+      if (redirectTarget) {
+        navigate(redirectTarget, { replace: true })
+      }
     } catch (error) {
       setAuthError(error?.message || 'Unable to log in. Please try again.')
     } finally {

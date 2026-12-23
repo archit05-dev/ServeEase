@@ -26,6 +26,14 @@ export const SERVICE_ENDPOINTS = {
   detail: (id) => `/api/services/${encodeURIComponent(id)}`
 }
 
+export const BOOKING_ENDPOINTS = {
+  availability: (serviceId) =>
+    `/api/services/${encodeURIComponent(serviceId)}/availability`,
+  create: '/api/bookings',
+  detail: (id) => `/api/bookings/${encodeURIComponent(id)}`,
+  myBookings: '/api/bookings/me'
+}
+
 export class ApiError extends Error {
   constructor(message, { status = 0, data = null } = {}) {
     super(message)

@@ -1,5 +1,10 @@
-// Mock service catalog data for frontend development.
-// Only `src/services/serviceService.js` should import this file.
+// Mock provider and service catalog data for frontend development.
+// Only `src/services/serviceService.js` and `src/mock/bookingMock.js` should import this file.
+//
+// Schedule model:
+// - Each provider has a 7-day schedule with uniform workingHours across all working days.
+// - `daysOff` lists weekday indices (0 = Sunday ... 6 = Saturday).
+// - Initially providers work every day unless specific days off are selected.
 
 export const SERVICE_CATEGORIES = [
   'All',
@@ -9,19 +14,93 @@ export const SERVICE_CATEGORIES = [
   'Other'
 ]
 
-export const MOCK_SERVICES = [
+export const WEEKDAY_NAMES = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday'
+]
+
+export const MOCK_PROVIDERS = {
+  'prov-clearflow': {
+    id: 'prov-clearflow',
+    name: 'ClearFlow Plumbing Co.',
+    bio: 'Licensed residential plumbers specializing in leak detection, pipe replacements, and pressure diagnostics.',
+    experience: '8 years experience',
+    rating: 4.8,
+    workingHours: { start: '09:00', end: '18:00' },
+    daysOff: []
+  },
+  'prov-aquafix': {
+    id: 'prov-aquafix',
+    name: 'AquaFix Home Solutions',
+    bio: 'Reliable plumbing team focused on rapid drain clearing, trap servicing, and kitchen fixture care.',
+    experience: '6 years experience',
+    rating: 4.6,
+    workingHours: { start: '09:00', end: '17:30' },
+    daysOff: [0] // Sunday off (useful for testing day-off handling)
+  },
+  'prov-brightgrid': {
+    id: 'prov-brightgrid',
+    name: 'BrightGrid Electricals',
+    bio: 'Certified electricians delivering neat, code-compliant home wiring, fixture installation, and safety checks.',
+    experience: '9 years experience',
+    rating: 4.9,
+    workingHours: { start: '08:30', end: '18:30' },
+    daysOff: []
+  },
+  'prov-voltcare': {
+    id: 'prov-voltcare',
+    name: 'VoltCare Services',
+    bio: 'Local electrical specialists focused on fault troubleshooting, earthing safety, and modular switch upgrades.',
+    experience: '7 years experience',
+    rating: 4.7,
+    workingHours: { start: '09:30', end: '18:00' },
+    daysOff: []
+  },
+  'prov-freshnest': {
+    id: 'prov-freshnest',
+    name: 'FreshNest Cleaning Crew',
+    bio: 'Trained, background-verified home cleaning professionals using eco-friendly, surface-safe products.',
+    experience: '5 years experience',
+    rating: 4.8,
+    workingHours: { start: '08:00', end: '19:00' },
+    daysOff: []
+  },
+  'prov-purespace': {
+    id: 'prov-purespace',
+    name: 'PureSpace Home Care',
+    bio: 'Detail-oriented cleaning specialists focused on kitchens, upholstery, and move-in deep cleans.',
+    experience: '6 years experience',
+    rating: 4.7,
+    workingHours: { start: '09:00', end: '18:00' },
+    daysOff: [2] // Tuesday off
+  },
+  'prov-handycraft': {
+    id: 'prov-handycraft',
+    name: 'HandyCraft Home Pros',
+    bio: 'Multi-skilled carpenters and handymen offering neat installations, repairs, and custom assembly.',
+    experience: '10 years experience',
+    rating: 4.8,
+    workingHours: { start: '09:00', end: '18:00' },
+    daysOff: []
+  }
+}
+
+const RAW_SERVICES = [
   {
     id: 'srv-plumb-leak',
+    providerId: 'prov-clearflow',
     name: 'Pipe Leak Inspection & Repair',
-    providerName: 'ClearFlow Plumbing Co.',
-    providerBio:
-      'Licensed residential plumbers specializing in leak detection, pipe replacements, and pressure diagnostics.',
-    providerExperience: '8 years experience',
-    providerRating: 4.8,
     category: 'Plumbing',
     price: 599,
+    durationMinutes: 60,
     duration: '60 mins',
     location: 'Bengaluru',
+    isActive: true,
     shortDescription:
       'Fast detection and durable repair of leaking kitchen, bathroom, or concealed pipes.',
     description:
@@ -36,16 +115,14 @@ export const MOCK_SERVICES = [
   },
   {
     id: 'srv-plumb-drain',
+    providerId: 'prov-aquafix',
     name: 'Drain & Sink Unclogging',
-    providerName: 'AquaFix Home Solutions',
-    providerBio:
-      'Reliable plumbing team focused on rapid drain clearing, trap servicing, and kitchen fixture care.',
-    providerExperience: '6 years experience',
-    providerRating: 4.6,
     category: 'Plumbing',
     price: 449,
+    durationMinutes: 45,
     duration: '45 mins',
     location: 'Pune',
+    isActive: true,
     shortDescription:
       'Safe mechanical clearing for slow or blocked kitchen sinks, washbasins, and bathroom drains.',
     description:
@@ -60,16 +137,14 @@ export const MOCK_SERVICES = [
   },
   {
     id: 'srv-plumb-faucet',
+    providerId: 'prov-clearflow',
     name: 'Faucet & Shower Fixture Installation',
-    providerName: 'ClearFlow Plumbing Co.',
-    providerBio:
-      'Licensed residential plumbers specializing in leak detection, pipe replacements, and pressure diagnostics.',
-    providerExperience: '8 years experience',
-    providerRating: 4.8,
     category: 'Plumbing',
     price: 499,
+    durationMinutes: 60,
     duration: '60 mins',
     location: 'Hyderabad',
+    isActive: true,
     shortDescription:
       'Precision installation of mixer taps, handheld showers, and wall-mounted bathroom fittings.',
     description:
@@ -84,16 +159,14 @@ export const MOCK_SERVICES = [
   },
   {
     id: 'srv-elec-fan',
+    providerId: 'prov-brightgrid',
     name: 'Ceiling Fan & Lighting Setup',
-    providerName: 'BrightGrid Electricals',
-    providerBio:
-      'Certified electricians delivering neat, code-compliant home wiring, fixture installation, and safety checks.',
-    providerExperience: '9 years experience',
-    providerRating: 4.9,
     category: 'Electrical',
     price: 499,
+    durationMinutes: 60,
     duration: '60 mins',
     location: 'Bengaluru',
+    isActive: true,
     shortDescription:
       'Safe mounting and wiring for ceiling fans, pendant lamps, LED battens, and wall sconces.',
     description:
@@ -108,16 +181,14 @@ export const MOCK_SERVICES = [
   },
   {
     id: 'srv-elec-switch',
+    providerId: 'prov-voltcare',
     name: 'Switchboard & Socket Diagnostics',
-    providerName: 'VoltCare Services',
-    providerBio:
-      'Local electrical specialists focused on fault troubleshooting, earthing safety, and modular switch upgrades.',
-    providerExperience: '7 years experience',
-    providerRating: 4.7,
     category: 'Electrical',
     price: 549,
+    durationMinutes: 45,
     duration: '45 mins',
     location: 'Chennai',
+    isActive: true,
     shortDescription:
       'Troubleshooting for loose sockets, tripping breakers, burnt switches, and unstable power points.',
     description:
@@ -132,16 +203,14 @@ export const MOCK_SERVICES = [
   },
   {
     id: 'srv-elec-safety',
+    providerId: 'prov-brightgrid',
     name: 'Home Electrical Safety Audit',
-    providerName: 'BrightGrid Electricals',
-    providerBio:
-      'Certified electricians delivering neat, code-compliant home wiring, fixture installation, and safety checks.',
-    providerExperience: '9 years experience',
-    providerRating: 4.9,
     category: 'Electrical',
     price: 899,
+    durationMinutes: 90,
     duration: '90 mins',
     location: 'Mumbai',
+    isActive: true,
     shortDescription:
       'Comprehensive check of distribution board, earthing, heavy-appliance lines, and surge risks.',
     description:
@@ -156,16 +225,14 @@ export const MOCK_SERVICES = [
   },
   {
     id: 'srv-clean-home',
+    providerId: 'prov-freshnest',
     name: 'Full Home Deep Cleaning',
-    providerName: 'FreshNest Cleaning Crew',
-    providerBio:
-      'Trained, background-verified home cleaning professionals using eco-friendly, surface-safe products.',
-    providerExperience: '5 years experience',
-    providerRating: 4.8,
     category: 'Cleaning',
     price: 1899,
+    durationMinutes: 240,
     duration: '4 hours',
     location: 'Bengaluru',
+    isActive: true,
     shortDescription:
       'Top-to-bottom dusting, scrubbing, and sanitization for apartments and independent homes.',
     description:
@@ -180,16 +247,14 @@ export const MOCK_SERVICES = [
   },
   {
     id: 'srv-clean-kitchen',
+    providerId: 'prov-purespace',
     name: 'Kitchen Degreasing & Sanitizing',
-    providerName: 'PureSpace Home Care',
-    providerBio:
-      'Detail-oriented cleaning specialists focused on kitchens, upholstery, and move-in deep cleans.',
-    providerExperience: '6 years experience',
-    providerRating: 4.7,
     category: 'Cleaning',
     price: 1199,
+    durationMinutes: 150,
     duration: '2.5 hours',
     location: 'Pune',
+    isActive: true,
     shortDescription:
       'Intensive removal of stubborn cooking oil, grime, and buildup from tiles, chimney exterior, and cabinets.',
     description:
@@ -204,16 +269,14 @@ export const MOCK_SERVICES = [
   },
   {
     id: 'srv-clean-sofa',
+    providerId: 'prov-freshnest',
     name: 'Sofa & Upholstery Shampooing',
-    providerName: 'FreshNest Cleaning Crew',
-    providerBio:
-      'Trained, background-verified home cleaning professionals using eco-friendly, surface-safe products.',
-    providerExperience: '5 years experience',
-    providerRating: 4.8,
     category: 'Cleaning',
     price: 799,
+    durationMinutes: 90,
     duration: '90 mins',
     location: 'Delhi',
+    isActive: true,
     shortDescription:
       'Deep vacuuming, fabric-safe foaming, and stain extraction for 5-seater fabric sofas and cushions.',
     description:
@@ -228,16 +291,14 @@ export const MOCK_SERVICES = [
   },
   {
     id: 'srv-other-furniture',
+    providerId: 'prov-handycraft',
     name: 'Furniture Assembly & Mounting',
-    providerName: 'HandyCraft Home Pros',
-    providerBio:
-      'Multi-skilled carpenters and handymen offering neat installations, repairs, and custom assembly.',
-    providerExperience: '10 years experience',
-    providerRating: 4.8,
     category: 'Other',
     price: 699,
+    durationMinutes: 90,
     duration: '90 mins',
     location: 'Hyderabad',
+    isActive: true,
     shortDescription:
       'Sturdy assembly for wardrobes, desks, bookshelves, beds, and wall-mounted storage units.',
     description:
@@ -252,16 +313,14 @@ export const MOCK_SERVICES = [
   },
   {
     id: 'srv-other-appliance',
+    providerId: 'prov-handycraft',
     name: 'Minor Door, Lock & Hinge Repair',
-    providerName: 'HandyCraft Home Pros',
-    providerBio:
-      'Multi-skilled carpenters and handymen offering neat installations, repairs, and custom assembly.',
-    providerExperience: '10 years experience',
-    providerRating: 4.8,
     category: 'Other',
     price: 399,
+    durationMinutes: 45,
     duration: '45 mins',
     location: 'Mumbai',
+    isActive: true,
     shortDescription:
       'Quick adjustments for jammed doors, loose cabinet hinges, squeaky locks, and curtain rods.',
     description:
@@ -275,3 +334,27 @@ export const MOCK_SERVICES = [
     image: '/other-services.png'
   }
 ]
+
+function enrichService(rawService) {
+  const provider = MOCK_PROVIDERS[rawService.providerId]
+
+  return {
+    ...rawService,
+    providerName: provider.name,
+    providerBio: provider.bio,
+    providerExperience: provider.experience,
+    providerRating: provider.rating,
+    providerWorkingHours: provider.workingHours,
+    providerDaysOff: provider.daysOff
+  }
+}
+
+export const MOCK_SERVICES = RAW_SERVICES.map(enrichService)
+
+export function getMockProviderById(providerId) {
+  return MOCK_PROVIDERS[providerId] || null
+}
+
+export function getMockServiceById(serviceId) {
+  return MOCK_SERVICES.find((service) => service.id === serviceId) || null
+}

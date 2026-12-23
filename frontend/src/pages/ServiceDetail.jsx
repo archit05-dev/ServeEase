@@ -10,7 +10,6 @@ function ServiceDetail() {
   const [service, setService] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
-  const [showBookingNotice, setShowBookingNotice] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -18,7 +17,6 @@ function ServiceDetail() {
     async function loadService() {
       setIsLoading(true)
       setError('')
-      setShowBookingNotice(false)
 
       try {
         const result = await serviceService.getServiceById(id)
@@ -213,9 +211,9 @@ function ServiceDetail() {
 
                 <div className="space-y-3">
                   <Button
+                    to={`/book/${service.id}`}
                     variant="primary"
                     fullWidth
-                    onClick={() => setShowBookingNotice(true)}
                   >
                     Book Now
                   </Button>
@@ -223,21 +221,6 @@ function ServiceDetail() {
                     Browse other services
                   </Button>
                 </div>
-
-                {showBookingNotice && (
-                  <div
-                    role="status"
-                    className="rounded-xl border border-primary/20 bg-sage p-4 text-sm text-charcoal"
-                  >
-                    <p className="font-semibold text-primary">
-                      Booking flow coming next
-                    </p>
-                    <p className="text-muted mt-1 leading-relaxed">
-                      Date/time selection and booking confirmation will be added
-                      in the next batch (Batch 3).
-                    </p>
-                  </div>
-                )}
               </aside>
             </div>
           )}
