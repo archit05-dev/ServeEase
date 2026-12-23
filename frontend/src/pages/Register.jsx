@@ -1,11 +1,11 @@
-
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-
+import { authService } from '../services/authService'
+import BrandLogo from '../components/BrandLogo'
+import Button from '../components/Button'
+import FormField from '../components/FormField'
 
 function Register() {
-  const [showPassword, setShowPassword] = useState(false)
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -16,9 +16,9 @@ function Register() {
     termsAccepted: false
   })
   const [errors, setErrors] = useState({})
-
-
-
+  const [submitError, setSubmitError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [registeredUser, setRegisteredUser] = useState(null)
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target
@@ -27,36 +27,42 @@ function Register() {
       ...prevData,
       [name]: type === 'checkbox' ? checked : value
     }))
+
+    if (errors[name]) {
+      setErrors((prevErrors) => ({
+        ...prevErrors,
+        [name]: ''
+      }))
+    }
+    if (submitError) {
+      setSubmitError('')
+    }
   }
 
   const validateForm = () => {
     const newErrors = {}
 
-    // Name validation
     if (!formData.name.trim()) {
       newErrors.name = 'Full name is required'
+    } else if (formData.name.trim().length < 2) {
+      newErrors.name = 'Enter a valid full name'
     }
 
-    // Email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
     if (!formData.email.trim()) {
       newErrors.email = 'Email is required'
-    } else if (!emailRegex.test(formData.email)) {
+    } else if (!emailRegex.test(formData.email.trim())) {
       newErrors.email = 'Enter a valid email address'
     }
 
-    // Phone validation
     const phone = formData.phone.replace(/[\s-]/g, '')
     const phoneRegex = /^(?:\+91|91)?[6-9]\d{9}$/
-
     if (!phone) {
       newErrors.phone = 'Phone number is required'
     } else if (!phoneRegex.test(phone)) {
       newErrors.phone = 'Enter a valid 10-digit Indian phone number'
     }
 
-    // Password validation
     if (!formData.password) {
       newErrors.password = 'Password is required'
     } else if (
@@ -67,284 +73,280 @@ function Register() {
       !/[^A-Za-z0-9]/.test(formData.password)
     ) {
       newErrors.password =
-        'Password must contain 8 characters, uppercase, lowercase, number and special character'
+        'Password must contain at least 8 characters, uppercase, lowercase, number and special character'
     }
 
-    // Confirm password validation
     if (!formData.confirmPassword) {
       newErrors.confirmPassword = 'Please confirm your password'
     } else if (formData.password !== formData.confirmPassword) {
       newErrors.confirmPassword = 'Passwords do not match'
     }
 
-    // Terms validation
     if (!formData.termsAccepted) {
       newErrors.termsAccepted = 'You must accept the terms'
     }
 
     return newErrors
   }
-  const handleSubmit = (e) => {
+
+  const handleSubmit = async (e) => {
     e.preventDefault()
 
     const validationErrors = validateForm()
-
     setErrors(validationErrors)
+    setSubmitError('')
 
     if (Object.keys(validationErrors).length > 0) {
       return
     }
 
-    console.log('Registration data:', formData)
+    setIsSubmitting(true)
+    try {
+      const result = await authService.registerUser({
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        accountType: formData.accountType,
+        password: formData.password
+      })
+
+      if (!result.ok) {
+        setSubmitError(result.error)
+        return
+      }
+
+      setRegisteredUser(result.user)
+      setFormData({
+        name: '',
+        email: '',
+        phone: '',
+        accountType: 'CUSTOMER',
+        password: '',
+        confirmPassword: '',
+        termsAccepted: false
+      })
+    } catch (error) {
+      setSubmitError(
+        error?.message || 'Unable to create your account. Please try again.'
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center px-4 py-12">
-
-      {/* Background Image */}
+    <div className="relative min-h-screen flex items-center justify-center px-4 py-12 bg-off-white">
       <div
         className="absolute inset-0 bg-cover bg-center"
         style={{
           backgroundImage: "url('/register-background.png')"
         }}
       />
+      <div className="absolute inset-0 bg-sage/60" />
 
-      {/* Soft Overlay */}
-      <div className="absolute inset-0 bg-[#F1F5F1]/50" />
-
-      {/* Registration Card */}
       <div className="relative z-10 w-full max-w-lg bg-white rounded-2xl border border-border shadow-sm p-8">
+        <BrandLogo />
 
-        {/* Logo */}
-        <Link to="/" className="text-2xl font-bold text-primary">
-          ServeEase<span className="text-charcoal">.</span>
-        </Link>
+        {registeredUser ? (
+          <div className="mt-7">
+            <div className="rounded-xl bg-sage border border-primary/20 p-5">
+              <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+                Account created
+              </p>
+              <h1 className="text-2xl font-bold text-charcoal mt-2">
+                Welcome, {registeredUser.name}
+              </h1>
+              <p className="text-sm text-muted mt-2">
+                Registered as a{' '}
+                <span className="font-medium text-charcoal">
+                  {registeredUser.accountType === 'PROVIDER'
+                    ? 'Service Provider'
+                    : 'Customer'}
+                </span>{' '}
+                with {registeredUser.email}.
+              </p>
+            </div>
 
-        {/* Heading */}
-        <div className="mt-7">
-          <h1 className="text-3xl font-bold text-charcoal">
-            Create your account
-          </h1>
+            <div className="mt-6 flex flex-col gap-3">
+              <Button to="/login" variant="primary" fullWidth>
+                Continue to Login
+              </Button>
+              <Button to="/" variant="secondary" fullWidth>
+                Back to Home
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="mt-7">
+              <h1 className="text-3xl font-bold text-charcoal">
+                Create your account
+              </h1>
+              <p className="text-muted mt-2">
+                Join ServeEase and get started.
+              </p>
+            </div>
 
-          <p className="text-muted mt-2">
-            Join ServeEase and get started.
-          </p>
-        </div>
+            {submitError && (
+              <div
+                role="alert"
+                className="mt-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+              >
+                {submitError}
+              </div>
+            )}
 
-        {/* Registration Form */}
-        <form onSubmit={handleSubmit} className="mt-7 space-y-4">
-
-          {/* Full Name */}
-          <div>
-            <label className="block text-sm font-medium text-charcoal mb-2">
-              Full name
-            </label>
-
-            <input
-              type="text"
-              name="name"
+            <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-4">
+              <FormField
+                id="register-name"
+                label="Full name"
+                name="name"
+                type="text"
                 value={formData.name}
                 onChange={handleChange}
-              placeholder="Enter your full name"
-              className="w-full px-4 py-3 rounded-lg border border-border outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
-            />
-            {errors.name && (
-              <p className="text-red-500 text-sm mt-1">
-                {errors.name}
-              </p>
-            )}
-          </div>
+                placeholder="Enter your full name"
+                autoComplete="name"
+                error={errors.name}
+              />
 
-          {/* Email */}
-          <div>
-            <label className="block text-sm font-medium text-charcoal mb-2">
-              Email address
-            </label>
+              <FormField
+                id="register-email"
+                label="Email address"
+                name="email"
+                type="email"
+                value={formData.email}
+                onChange={handleChange}
+                placeholder="you@example.com"
+                autoComplete="email"
+                error={errors.email}
+              />
 
-            <input
-              type="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="you@example.com"
-              className="w-full px-4 py-3 rounded-lg border border-border outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
-            />
-            {errors.email && (
-              <p className="text-red-500 text-sm mt-1">
-                {errors.email}
-              </p>
-            )}
-          </div>
+              <FormField
+                id="register-phone"
+                label="Phone number"
+                name="phone"
+                type="tel"
+                value={formData.phone}
+                onChange={handleChange}
+                placeholder="e.g. 9876543210"
+                autoComplete="tel"
+                error={errors.phone}
+              />
 
-          {/* Phone */}
-          <div>
-            <label className="block text-sm font-medium text-charcoal mb-2">
-              Phone number
-            </label>
+              {/* Account Type Selector */}
+              <div>
+                <label className="block text-sm font-medium text-charcoal mb-2">
+                  I want to join as
+                </label>
 
-            <input
-              type="tel"
-              name="phone"
-              value={formData.phone}
-              onChange={handleChange}
-              placeholder="Enter your phone number"
-              className="w-full px-4 py-3 rounded-lg border border-border outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
-            />
-            {errors.phone && (
-              <p className="text-red-500 text-sm mt-1">
-                {errors.phone}
-              </p>
-            )}
-          </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        accountType: 'CUSTOMER'
+                      }))
+                    }
+                    className={`py-3 rounded-lg border text-sm font-medium transition-colors ${
+                      formData.accountType === 'CUSTOMER'
+                        ? 'border-primary bg-sage text-primary'
+                        : 'border-border bg-white text-muted hover:border-primary'
+                    }`}
+                  >
+                    Customer
+                  </button>
 
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        accountType: 'PROVIDER'
+                      }))
+                    }
+                    className={`py-3 rounded-lg border text-sm font-medium transition-colors ${
+                      formData.accountType === 'PROVIDER'
+                        ? 'border-primary bg-sage text-primary'
+                        : 'border-border bg-white text-muted hover:border-primary'
+                    }`}
+                  >
+                    Service Provider
+                  </button>
+                </div>
+              </div>
 
-{/* Account Type */}
-<div>
-  <label className="block text-sm font-medium text-charcoal mb-2">
-    I want to join as
-  </label>
-
-  <div className="grid grid-cols-2 gap-3">
-
-    {/* Customer */}
-    <button
-      type="button"
-      onClick={() => setFormData(prev => ({
-        ...prev,
-        accountType: 'CUSTOMER'
-      }))}
-      className={`py-3 rounded-lg border text-sm font-medium transition-colors ${
-        formData.accountType === 'CUSTOMER'
-          ? 'border-primary bg-[#EAF2ED] text-primary'
-          : 'border-border text-muted hover:border-primary'
-      }`}
-    >
-      Customer
-    </button>
-
-    {/* Service Provider */}
-    <button
-      type="button"
-      onClick={() => setFormData(prev => ({
-        ...prev,
-        accountType: 'PROVIDER'
-      }))}
-      className={`py-3 rounded-lg border text-sm font-medium transition-colors ${
-        formData.accountType === 'PROVIDER'
-          ? 'border-primary bg-[#EAF2ED] text-primary'
-          : 'border-border text-muted hover:border-primary'
-      }`}
-    >
-      Service Provider
-    </button>
-
-  </div>
-</div>
-
-
-          {/* Password */}
-          <div>
-            <label className="block text-sm font-medium text-charcoal mb-2">
-              Password
-            </label>
-
-            <div className="relative">
-              <input
-                type={showPassword ? 'text' : 'password'}
+              <FormField
+                id="register-password"
+                label="Password"
                 name="password"
+                type="password"
                 value={formData.password}
                 onChange={handleChange}
                 placeholder="Create a password"
-                className="w-full px-4 py-3 pr-20 rounded-lg border border-border outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                autoComplete="new-password"
+                error={errors.password}
+                showPasswordToggle
               />
 
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-muted hover:text-primary"
-              >
-                {showPassword ? 'Hide' : 'Show'}
-              </button>
-              {errors.password && (
-                <p className="text-red-500 text-sm mt-1">
-                  {errors.password}
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* Confirm Password */}
-          <div>
-            <label className="block text-sm font-medium text-charcoal mb-2">
-              Confirm password
-            </label>
-
-            <div className="relative">
-              <input
-                type={showConfirmPassword ? 'text' : 'password'}
+              <FormField
+                id="register-confirm-password"
+                label="Confirm password"
                 name="confirmPassword"
+                type="password"
                 value={formData.confirmPassword}
                 onChange={handleChange}
                 placeholder="Confirm your password"
-                className="w-full px-4 py-3 pr-20 rounded-lg border border-border outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                autoComplete="new-password"
+                error={errors.confirmPassword}
+                showPasswordToggle
               />
 
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-muted hover:text-primary"
+              {/* Terms */}
+              <div className="pt-1">
+                <div className="flex items-start gap-2">
+                  <input
+                    type="checkbox"
+                    id="terms"
+                    name="termsAccepted"
+                    checked={formData.termsAccepted}
+                    onChange={handleChange}
+                    className="mt-1 accent-primary"
+                  />
+                  <label htmlFor="terms" className="text-sm text-muted">
+                    I agree to the Terms of Service and Privacy Policy.
+                  </label>
+                </div>
+                {errors.termsAccepted && (
+                  <p className="text-red-500 text-sm mt-1.5" role="alert">
+                    {errors.termsAccepted}
+                  </p>
+                )}
+              </div>
+
+              <Button
+                type="submit"
+                variant="primary"
+                fullWidth
+                disabled={isSubmitting}
+                className="disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                {showConfirmPassword ? 'Hide' : 'Show'}
-              </button>
-              {errors.confirmPassword && (
-                <p className="text-red-500 text-sm mt-1">
-                  {errors.confirmPassword}
-                </p>
-              )}
-            </div>
-          </div>
+                {isSubmitting ? 'Creating account...' : 'Create Account'}
+              </Button>
+            </form>
 
-          {/* Terms */}
-          <div className="flex items-start gap-2 pt-1">
-            <input
-              type="checkbox"
-              id="terms"
-              name="termsAccepted"
-              checked={formData.termsAccepted}
-              onChange={handleChange}
-              className="mt-1 accent-primary"
-            />
-
-            <label htmlFor="terms" className="text-sm text-muted">
-              I agree to the Terms of Service and Privacy Policy.
-            </label>
-            {errors.termsAccepted && (
-              <p className="text-red-500 text-sm mt-1">
-                {errors.termsAccepted}
-              </p>
-            )}
-          </div>
-
-          {/* Submit */}
-          <button
-            type="submit"
-            className="w-full bg-primary text-white py-3 rounded-lg font-medium hover:bg-primary-dark transition-colors"
-          >
-            Create Account
-          </button>
-
-        </form>
-
-        {/* Login Link */}
-        <p className="text-center text-sm text-muted mt-7">
-          Already have an account?{' '}
-          <Link to="/login" className="text-primary font-semibold hover:underline">
-            Log in
-          </Link>
-        </p>
-
+            <p className="text-center text-sm text-muted mt-7">
+              Already have an account?{' '}
+              <Link
+                to="/login"
+                className="text-primary font-semibold hover:underline"
+              >
+                Log in
+              </Link>
+            </p>
+          </>
+        )}
       </div>
-
     </div>
   )
 }

@@ -1,124 +1,248 @@
-
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { authService } from '../services/authService'
+import BrandLogo from '../components/BrandLogo'
+import Button from '../components/Button'
+import FormField from '../components/FormField'
 
 function Login() {
-  // Controls whether the password is visible or hidden
-  const [showPassword, setShowPassword] = useState(false)
+  const [showResetNotice, setShowResetNotice] = useState(false)
+  const [formData, setFormData] = useState({
+    email: '',
+    password: '',
+    remember: false
+  })
+  const [errors, setErrors] = useState({})
+  const [authError, setAuthError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [loggedInUser, setLoggedInUser] = useState(null)
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadCurrentUser() {
+      const user = await authService.getCurrentUser()
+      if (!cancelled) {
+        setLoggedInUser(user)
+      }
+    }
+
+    loadCurrentUser()
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value
+    }))
+
+    if (errors[name]) {
+      setErrors((prev) => ({ ...prev, [name]: '' }))
+    }
+    if (authError) {
+      setAuthError('')
+    }
+  }
+
+  const validateForm = () => {
+    const newErrors = {}
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+    if (!formData.email.trim()) {
+      newErrors.email = 'Email address is required'
+    } else if (!emailRegex.test(formData.email.trim())) {
+      newErrors.email = 'Enter a valid email address'
+    }
+
+    if (!formData.password) {
+      newErrors.password = 'Password is required'
+    }
+
+    return newErrors
+  }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+
+    const validationErrors = validateForm()
+    setErrors(validationErrors)
+    setAuthError('')
+
+    if (Object.keys(validationErrors).length > 0) {
+      return
+    }
+
+    setIsSubmitting(true)
+    try {
+      const result = await authService.loginUser(formData)
+
+      if (!result.ok) {
+        setAuthError(result.error)
+        return
+      }
+
+      setLoggedInUser(result.user)
+      setFormData({ email: '', password: '', remember: false })
+    } catch (error) {
+      setAuthError(error?.message || 'Unable to log in. Please try again.')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const handleLogout = async () => {
+    await authService.logoutUser()
+    setLoggedInUser(null)
+  }
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center px-4 py-12">
-
-      {/* Background Image */}
+    <div className="relative min-h-screen flex items-center justify-center px-4 py-12 bg-off-white">
       <div
         className="absolute inset-0 bg-cover bg-center"
         style={{
           backgroundImage: "url('/login-background.png')"
         }}
       />
-
-      {/* Soft Overlay */}
-      <div className="absolute inset-0 bg-[#F1F5F1]/50" />
+      <div className="absolute inset-0 bg-sage/60" />
 
       <div className="relative z-10 w-full max-w-md bg-white rounded-2xl border border-border shadow-sm p-8">
+        <BrandLogo />
 
-        {/* Logo */}
-        <Link to="/" className="text-2xl font-bold text-primary">
-          ServeEase<span className="text-charcoal">.</span>
-        </Link>
-
-        {/* Heading */}
-        <div className="mt-8">
-          <h1 className="text-3xl font-bold text-charcoal">
-            Welcome back
-          </h1>
-
-          <p className="text-muted mt-2">
-            Log in to continue to your account.
-          </p>
-        </div>
-
-        {/* Login Form */}
-        <form className="mt-8 space-y-5">
-
-          {/* Email */}
-          <div>
-            <label className="block text-sm font-medium text-charcoal mb-2">
-              Email address
-            </label>
-
-            <input
-              type="email"
-              placeholder="you@example.com"
-              className="w-full px-4 py-3 rounded-lg border border-border outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
-            />
-          </div>
-
-          {/* Password */}
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <label className="text-sm font-medium text-charcoal">
-                Password
-              </label>
-
-              <button
-                type="button"
-                className="text-sm text-primary font-medium hover:underline"
-              >
-                Forgot password?
-              </button>
+        {loggedInUser ? (
+          <div className="mt-8">
+            <div className="rounded-xl bg-sage border border-primary/20 p-5">
+              <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+                Signed in
+              </p>
+              <h1 className="text-2xl font-bold text-charcoal mt-2">
+                Welcome back, {loggedInUser.name}
+              </h1>
+              <p className="text-sm text-muted mt-2">
+                Signed in as{' '}
+                <span className="font-medium text-charcoal">
+                  {loggedInUser.accountType === 'PROVIDER'
+                    ? 'Service Provider'
+                    : 'Customer'}
+                </span>{' '}
+                ({loggedInUser.email}).
+              </p>
             </div>
 
-            <div className="relative">
-              <input
-                type={showPassword ? 'text' : 'password'}
-                placeholder="Enter your password"
-                className="w-full px-4 py-3 pr-20 rounded-lg border border-border outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+            <div className="mt-6 flex flex-col gap-3">
+              <Button to="/" variant="primary" fullWidth>
+                Back to Home
+              </Button>
+              <Button variant="secondary" fullWidth onClick={handleLogout}>
+                Log out
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="mt-8">
+              <h1 className="text-3xl font-bold text-charcoal">
+                Welcome back
+              </h1>
+              <p className="text-muted mt-2">
+                Log in to continue to your account.
+              </p>
+            </div>
+
+            {authError && (
+              <div
+                role="alert"
+                className="mt-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+              >
+                {authError}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-5">
+              <FormField
+                id="login-email"
+                label="Email address"
+                name="email"
+                type="email"
+                value={formData.email}
+                onChange={handleChange}
+                placeholder="you@example.com"
+                autoComplete="email"
+                error={errors.email}
               />
 
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-muted hover:text-primary"
+              <div>
+                <FormField
+                  id="login-password"
+                  label="Password"
+                  labelRight={
+                    <button
+                      type="button"
+                      onClick={() => setShowResetNotice((prev) => !prev)}
+                      className="text-sm text-primary font-medium hover:underline"
+                    >
+                      Forgot password?
+                    </button>
+                  }
+                  name="password"
+                  type="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  placeholder="Enter your password"
+                  autoComplete="current-password"
+                  error={errors.password}
+                  showPasswordToggle
+                />
+
+                {showResetNotice && (
+                  <p className="mt-2 rounded-lg bg-sage border border-border px-3 py-2 text-xs text-muted">
+                    Password reset will be available once backend email services are connected.
+                  </p>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="remember"
+                  name="remember"
+                  checked={formData.remember}
+                  onChange={handleChange}
+                  className="accent-primary"
+                />
+                <label htmlFor="remember" className="text-sm text-muted">
+                  Remember me
+                </label>
+              </div>
+
+              <Button
+                type="submit"
+                variant="primary"
+                fullWidth
+                disabled={isSubmitting}
+                className="disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                {showPassword ? 'Hide' : 'Show'}
-              </button>
-            </div>
-          </div>
+                {isSubmitting ? 'Logging in...' : 'Log In'}
+              </Button>
+            </form>
 
-          {/* Remember Me */}
-          <div className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              id="remember"
-              className="accent-primary"
-            />
-
-            <label htmlFor="remember" className="text-sm text-muted">
-              Remember me
-            </label>
-          </div>
-
-          {/* Submit */}
-          <button
-            type="submit"
-            className="w-full bg-primary text-white py-3 rounded-lg font-medium hover:bg-primary-dark transition-colors"
-          >
-            Log In
-          </button>
-
-        </form>
-
-        {/* Signup Link */}
-        <p className="text-center text-sm text-muted mt-8">
-          Don't have an account?{' '}
-          <Link to="/register" className="text-primary font-semibold hover:underline">
-            Sign up
-          </Link>
-        </p>
-
+            <p className="text-center text-sm text-muted mt-7">
+              Don&apos;t have an account?{' '}
+              <Link
+                to="/register"
+                className="text-primary font-semibold hover:underline"
+              >
+                Sign up
+              </Link>
+            </p>
+          </>
+        )}
       </div>
-
     </div>
   )
 }

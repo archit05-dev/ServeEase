@@ -1,182 +1,228 @@
+import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import Navbar from '../components/Navbar'
+import Footer from '../components/Footer'
+import Button from '../components/Button'
+import CategoryCard from '../components/CategoryCard'
 
-import '../App.css'
-import { Link } from 'react-router-dom'
+const CATEGORIES = [
+  {
+    name: 'Plumbing',
+    image: '/plumbing.png',
+    description: 'Find trusted plumbing professionals for leaks, repairs, and installations.'
+  },
+  {
+    name: 'Electrical',
+    image: '/electrical.png',
+    description: 'Get reliable electrical assistance for wiring, fixtures, and inspections.'
+  },
+  {
+    name: 'Cleaning',
+    image: '/cleaning.png',
+    description: 'Keep your home fresh and spotless with vetted cleaning specialists.'
+  },
+  {
+    name: 'Other Services',
+    image: '/other-services.png',
+    description: 'Explore additional home maintenance, assembly, and repair services.'
+  }
+]
+
+const HOW_IT_WORKS_STEPS = [
+  {
+    step: '01',
+    title: 'Choose a service',
+    description:
+      'Browse local categories like plumbing, electrical, cleaning, and everyday home repairs.'
+  },
+  {
+    step: '02',
+    title: 'Pick a time',
+    description:
+      'Select a convenient date and time slot with a trusted professional in your area.'
+  },
+  {
+    step: '03',
+    title: 'Get it done',
+    description:
+      'Confirm your booking and relax while your local service provider takes care of the job.'
+  }
+]
 
 function Home() {
+  const location = useLocation()
+  const [selectedCategory, setSelectedCategory] = useState(null)
+
+  useEffect(() => {
+    if (location.hash) {
+      const targetId = location.hash.replace('#', '')
+      const element = document.getElementById(targetId)
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' })
+      }
+    }
+  }, [location.hash])
+
+  const scrollToServices = () => {
+    const element = document.getElementById('services')
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' })
+    }
+  }
+
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-screen bg-off-white flex flex-col">
+      <Navbar />
 
-      {/* Navbar */}
-      <nav className="flex items-center justify-between px-8 py-5 bg-[#F1F5F1] border-b border-border">
+      <main className="flex-1">
+        {/* Hero Section */}
+        <section className="max-w-7xl mx-auto px-6 md:px-8 py-12 md:py-16">
+          <div className="relative min-h-[440px] md:min-h-[480px] flex items-center rounded-2xl overflow-hidden border border-border">
+            <div
+              className="absolute inset-0 bg-cover bg-center"
+              style={{
+                backgroundImage: "url('/hero-background.png')"
+              }}
+            />
 
-        <h1 className="text-2xl font-bold text-primary">
-          ServeEase<span className="text-charcoal">.</span>
-        </h1>
+            <div className="absolute inset-0 bg-gradient-to-r from-sage via-sage/85 to-sage/20" />
 
-        <div className="hidden md:flex items-center gap-8 text-sm text-charcoal">
-          <a href="#" className="hover:text-primary">Home</a>
-          <a href="#" className="hover:text-primary">Services</a>
-          <a href="#" className="hover:text-primary">How it works</a>
-        </div>
+            <div className="relative z-10 w-full max-w-3xl px-6 py-12 sm:px-10 md:px-12">
+              <p className="text-primary font-semibold text-sm mb-4 tracking-wide uppercase">
+                Your local service partner
+              </p>
 
-        <div className="flex items-center gap-4">
-          <Link
-            to="/login"
-            className="text-sm font-medium text-charcoal hover:text-primary"
-          >
-            Login
-          </Link>
+              <h1 className="text-4xl sm:text-5xl md:text-[56px] font-bold text-charcoal leading-tight">
+                Reliable services.
+                <br />
+                Right at your doorstep.
+              </h1>
 
-          <Link
-            to="/register"
-            className="bg-primary text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-primary-dark"
-          >
-            Get Started
-          </Link>
-        </div>
+              <p className="text-muted text-base sm:text-lg mt-6 max-w-xl leading-relaxed">
+                Find trusted local professionals for your everyday needs.
+                Book a service with ease and get things done without the hassle.
+              </p>
 
-      </nav>
-
-      {/* Hero Section */}
-      <section className="max-w-7xl mx-auto px-8 py-20">
-
-        <div className="relative min-h-[480px] flex items-center rounded-2xl overflow-hidden">
-
-          {/* Background Image */}
-          <div
-            className="absolute inset-0 bg-cover bg-center"
-            style={{
-              backgroundImage: "url('/hero-background.png')",
-              backgroundSize: "115% auto",
-              backgroundPosition: "left center"
-            }}
-          />
-
-          {/* Light Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#F1F5F1] via-[#F1F5F1]/70 to-transparent" />
-
-          {/* Hero Content */}
-          <div className="relative z-10 w-full max-w-3xl px-8 py-12 md:px-12">
-
-            <p className="text-primary font-semibold text-sm mb-5 tracking-wide">
-              YOUR LOCAL SERVICE PARTNER
-            </p>
-
-            <h2 className="text-5xl md:text-[56px] font-bold text-charcoal leading-tight">
-              Reliable services.
-              <br />
-              Right at your doorstep.
-            </h2>
-
-            <p className="text-muted text-lg mt-6 max-w-xl leading-relaxed">
-              Find trusted local professionals for your everyday needs.
-              Book a service with ease and get things done without the hassle.
-            </p>
-
-            {/* Search */}
-            <div className="mt-10 flex flex-col sm:flex-row gap-2 bg-[#F7F8F5] p-3 rounded-xl border border-border shadow-sm">
-
-              <input
-                type="text"
-                placeholder="What service do you need?"
-                className="flex-1 min-w-0 px-4 py-3 text-sm outline-none text-charcoal bg-transparent"
-              />
-
-              <input
-                type="text"
-                placeholder="Your location"
-                className="flex-1 min-w-0 px-4 py-3 outline-none text-charcoal bg-transparent"
-              />
-
-              <button className="bg-primary text-white px-7 py-3 rounded-lg font-medium hover:bg-primary-dark">
-                Search
-              </button>
-
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <Button to="/register" variant="primary" size="md">
+                  Get Started
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="md"
+                  onClick={scrollToServices}
+                >
+                  Explore Services
+                </Button>
+              </div>
             </div>
+          </div>
+        </section>
 
+        {/* Categories Section */}
+        <section id="services" className="max-w-7xl mx-auto px-6 md:px-8 pb-20 scroll-mt-24">
+          <div className="mb-8">
+            <h2 className="text-2xl md:text-3xl font-bold text-charcoal">
+              Explore our services
+            </h2>
+            <p className="text-muted mt-2">
+              Find the right professional for your needs.
+            </p>
           </div>
 
-        </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {CATEGORIES.map((category) => (
+              <CategoryCard
+                key={category.name}
+                name={category.name}
+                image={category.image}
+                description={category.description}
+                onExplore={() => setSelectedCategory(category.name)}
+              />
+            ))}
+          </div>
 
-      </section>
+          {selectedCategory && (
+            <div className="mt-6 rounded-xl border border-primary/20 bg-sage px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <p className="text-sm text-charcoal">
+                <span className="font-semibold">{selectedCategory}</span> service listings are coming soon. Create a free account now to get started.
+              </p>
+              <div className="flex items-center gap-4 shrink-0">
+                <Link
+                  to="/register"
+                  className="text-sm font-semibold text-primary hover:underline"
+                >
+                  Create account
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategory(null)}
+                  className="text-sm text-muted hover:text-charcoal transition-colors"
+                >
+                  Dismiss
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
 
-      {/* Categories */}
-      <section className="max-w-7xl mx-auto px-8 pb-24">
+        {/* How It Works Section */}
+        <section id="how-it-works" className="bg-white border-y border-border scroll-mt-20">
+          <div className="max-w-7xl mx-auto px-6 md:px-8 py-20">
+            <div className="max-w-2xl mb-12">
+              <p className="text-primary font-semibold text-sm tracking-wide uppercase mb-3">
+                How it works
+              </p>
+              <h2 className="text-2xl md:text-3xl font-bold text-charcoal">
+                Book trusted help in three simple steps
+              </h2>
+            </div>
 
-        <div className="mb-8">
-          <h3 className="text-2xl font-bold text-charcoal">
-            Explore our services
-          </h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {HOW_IT_WORKS_STEPS.map((item) => (
+                <div
+                  key={item.step}
+                  className="rounded-xl border border-border bg-off-white p-6"
+                >
+                  <span className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-sage text-primary text-sm font-bold border border-primary/15">
+                    {item.step}
+                  </span>
+                  <h3 className="text-lg font-semibold text-charcoal mt-5">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm text-muted mt-2 leading-relaxed">
+                    {item.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
 
-          <p className="text-muted mt-2">
-            Find the right professional for your needs.
-          </p>
-        </div>
+        {/* Bottom CTA Section (kept separate from Footer) */}
+        <section className="max-w-7xl mx-auto px-6 md:px-8 py-20">
+          <div className="rounded-2xl bg-primary px-8 py-12 md:px-12 md:py-14 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+            <div className="max-w-xl">
+              <h2 className="text-2xl md:text-3xl font-bold text-white">
+                Ready to get things done?
+              </h2>
+              <p className="text-white/85 mt-3 text-sm md:text-base leading-relaxed">
+                Join ServeEase as a customer to book local pros, or register as a service provider to grow your business.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button to="/register" variant="white" size="md">
+                Create Account
+              </Button>
+              <Button to="/login" variant="outlineWhite" size="md">
+                Log In
+              </Button>
+            </div>
+          </div>
+        </section>
+      </main>
 
-
-<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-
-  {[
-    {
-      name: 'Plumbing',
-      image: '/plumbing.png',
-      description: 'Find trusted plumbing professionals'
-    },
-    {
-      name: 'Electrical',
-      image: '/electrical.png',
-      description: 'Get reliable electrical assistance'
-    },
-    {
-      name: 'Cleaning',
-      image: '/cleaning.png',
-      description: 'Keep your home fresh and clean'
-    },
-    {
-      name: 'Other Services',
-      image: '/other-services.png',
-      description: 'Explore more home services'
-    }
-  ].map((category) => (
-
-    <div
-      key={category.name}
-      className="bg-white border border-border rounded-xl overflow-hidden hover:shadow-md transition-shadow"
-    >
-
-      {/* Category Image */}
-      <img
-        src={category.image}
-        alt={category.name}
-        className="w-full h-44 object-cover object-[center_25%]"
-      />
-
-      {/* Category Details */}
-      <div className="p-6">
-
-        <h4 className="text-lg font-semibold text-charcoal">
-          {category.name}
-        </h4>
-
-        <p className="text-muted text-sm mt-2">
-          {category.description}
-        </p>
-
-        <button className="text-primary text-sm font-semibold mt-5">
-          Explore →
-        </button>
-
-      </div>
-
-    </div>
-
-  ))}
-
-</div>
-
-
-      </section>
-
+      <Footer />
     </div>
   )
 }

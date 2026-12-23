@@ -5,8 +5,10 @@
   --color-primary: #176B52;
   --color-primary-dark: #12543F;
   --color-charcoal: #202124;
-  --color-surface: #F7F9F6;
-  --color-white: #F7F7F4;
+  --color-surface: #F7F7F4;
+  --color-off-white: #F7F7F4;
+  --color-sage: #F1F5F1;
+  --color-white: #FFFFFF;
   --color-muted: #737773;
   --color-border: #E7E8E3;
 }
@@ -15,10 +17,14 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
   min-width: 320px;
-  background:#F7F9F6;
+  background: #F7F7F4;
   color: #202124;
   font-family: Inter, Arial, sans-serif;
 }
