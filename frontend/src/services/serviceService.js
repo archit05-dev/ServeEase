@@ -1,14 +1,19 @@
-// Application-level service layer for customer service discovery.
+// Application-level service layer for service discovery and provider service management.
 // All methods are asynchronous so pages already use async/await.
 //
-// Currently backed by mock data in `src/mock/servicesMock.js`.
+// Currently backed by localStorage mock store in `src/mock/servicesMock.js`.
 // When integrating the Spring Boot backend, replace these implementations with
-// `apiClient` calls using `SERVICE_ENDPOINTS`:
-//   - getAllServices  -> apiClient.get(SERVICE_ENDPOINTS.list)
-//   - searchServices  -> apiClient.get(`${SERVICE_ENDPOINTS.list}?q=...&category=...`)
-//   - getServiceById  -> apiClient.get(SERVICE_ENDPOINTS.detail(id))
+// `apiClient` calls using `SERVICE_ENDPOINTS` / `PROVIDER_ENDPOINTS`.
 
-import { MOCK_SERVICES, SERVICE_CATEGORIES } from '../mock/servicesMock'
+import {
+  getAllMockServices,
+  getMockServiceById,
+  getMockServicesByProvider,
+  mockCreateService,
+  mockSetServiceActiveStatus,
+  mockUpdateService,
+  SERVICE_CATEGORIES
+} from '../mock/servicesMock'
 
 export const serviceService = {
   async getCategories() {
@@ -16,7 +21,7 @@ export const serviceService = {
   },
 
   async getAllServices() {
-    return [...MOCK_SERVICES]
+    return getAllMockServices({ includeInactive: false })
   },
 
   async searchServices({ query = '', category = 'All' } = {}) {
@@ -24,7 +29,7 @@ export const serviceService = {
     const normalizedCategory =
       category && SERVICE_CATEGORIES.includes(category) ? category : 'All'
 
-    return MOCK_SERVICES.filter((service) => {
+    return getAllMockServices({ includeInactive: false }).filter((service) => {
       const matchesCategory =
         normalizedCategory === 'All' || service.category === normalizedCategory
 
@@ -47,6 +52,22 @@ export const serviceService = {
     if (!id) {
       return null
     }
-    return MOCK_SERVICES.find((service) => service.id === id) || null
+    return getMockServiceById(id)
+  },
+
+  async getServicesByProvider(providerId) {
+    return getMockServicesByProvider(providerId)
+  },
+
+  async createService(payload) {
+    return mockCreateService(payload)
+  },
+
+  async updateService(payload) {
+    return mockUpdateService(payload)
+  },
+
+  async setServiceActiveStatus(payload) {
+    return mockSetServiceActiveStatus(payload)
   }
 }

@@ -23,7 +23,18 @@ export const AUTH_ENDPOINTS = {
 
 export const SERVICE_ENDPOINTS = {
   list: '/api/services',
-  detail: (id) => `/api/services/${encodeURIComponent(id)}`
+  detail: (id) => `/api/services/${encodeURIComponent(id)}`,
+  create: '/api/provider/services',
+  update: (id) => `/api/provider/services/${encodeURIComponent(id)}`,
+  status: (id) => `/api/provider/services/${encodeURIComponent(id)}/status`
+}
+
+export const PROVIDER_ENDPOINTS = {
+  profile: '/api/provider/profile',
+  schedule: '/api/provider/schedule',
+  services: '/api/provider/services',
+  bookings: '/api/provider/bookings',
+  bookingStatus: (id) => `/api/provider/bookings/${encodeURIComponent(id)}/status`
 }
 
 export const BOOKING_ENDPOINTS = {

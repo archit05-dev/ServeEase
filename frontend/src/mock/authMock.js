@@ -97,3 +97,11 @@ export function mockGetCurrentUser() {
 export function mockLogoutUser() {
   localStorage.removeItem(CURRENT_USER_KEY)
 }
+
+export function mockGetUserById(userId) {
+  if (!userId) {
+    return null
+  }
+  const matched = readUsers().find((user) => user.id === userId)
+  return matched ? sanitizeUser(matched) : null
+}

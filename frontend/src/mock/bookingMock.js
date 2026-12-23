@@ -3,6 +3,7 @@
 // Only `src/services/bookingService.js` should import this file.
 
 import { getMockProviderById, getMockServiceById, WEEKDAY_NAMES } from './servicesMock.js'
+import { mockGetUserById } from './authMock.js'
 
 const BOOKINGS_KEY = 'serveease_bookings'
 const SLOT_STEP_MINUTES = 30
@@ -28,14 +29,26 @@ export const CUSTOMER_CANCELLABLE_STATUSES = new Set([
   BOOKING_STATUS.ACCEPTED
 ])
 
+export const PROVIDER_ALLOWED_TRANSITIONS = {
+  [BOOKING_STATUS.REQUESTED]: [BOOKING_STATUS.ACCEPTED, BOOKING_STATUS.REJECTED],
+  [BOOKING_STATUS.ACCEPTED]: [BOOKING_STATUS.IN_PROGRESS, BOOKING_STATUS.CANCELLED],
+  [BOOKING_STATUS.IN_PROGRESS]: [BOOKING_STATUS.COMPLETED],
+  [BOOKING_STATUS.COMPLETED]: [],
+  [BOOKING_STATUS.REJECTED]: [],
+  [BOOKING_STATUS.CANCELLED]: []
+}
+
 const MAX_CANCELLATION_REASON_LENGTH = 250
 
 function enrichBooking(booking) {
   const service = getMockServiceById(booking.serviceId)
   const provider = getMockProviderById(booking.providerId)
+  const customer = mockGetUserById(booking.customerId)
 
   return {
     ...booking,
+    customerName: customer?.name || 'Customer',
+    customerEmail: customer?.email || '',
     serviceName: service?.name || 'Service',
     serviceCategory: service?.category || '',
     serviceImage: service?.image || '/other-services.png',
@@ -466,6 +479,110 @@ export function mockCancelBookingByCustomer({
     status: BOOKING_STATUS.CANCELLED,
     cancellationReason: cleanReason,
     cancelledAt: now.toISOString()
+  }
+
+  const nextBookings = [...bookings]
+  nextBookings[index] = updatedBooking
+  writeBookings(nextBookings)
+
+  return {
+    ok: true,
+    booking: enrichBooking(updatedBooking)
+  }
+}
+
+export function mockGetBookingsForProvider(providerId) {
+  if (!providerId) {
+    return []
+  }
+  return readBookings()
+    .filter((booking) => booking.providerId === providerId)
+    .sort((a, b) => {
+      const dateCmp = (b.date || '').localeCompare(a.date || '')
+      if (dateCmp !== 0) return dateCmp
+      return (b.startTime || '').localeCompare(a.startTime || '')
+    })
+    .map(enrichBooking)
+}
+
+export function mockUpdateBookingStatusByProvider({
+  bookingId,
+  providerId,
+  nextStatus,
+  reason = '',
+  now = new Date()
+}) {
+  if (!providerId) {
+    return {
+      ok: false,
+      code: 'UNAUTHENTICATED',
+      error: 'Provider authentication is required.'
+    }
+  }
+
+  if (!bookingId) {
+    return {
+      ok: false,
+      code: 'NOT_FOUND',
+      error: 'Booking not found.'
+    }
+  }
+
+  const bookings = readBookings()
+  const index = bookings.findIndex((item) => item.id === bookingId)
+  if (index === -1) {
+    return {
+      ok: false,
+      code: 'NOT_FOUND',
+      error: 'Booking not found.'
+    }
+  }
+
+  const booking = bookings[index]
+  if (booking.providerId !== providerId) {
+    return {
+      ok: false,
+      code: 'FORBIDDEN',
+      error: 'You do not have permission to update this booking.'
+    }
+  }
+
+  const allowed = PROVIDER_ALLOWED_TRANSITIONS[booking.status] || []
+  if (!allowed.includes(nextStatus)) {
+    return {
+      ok: false,
+      code: 'INVALID_TRANSITION',
+      error: `Cannot transition booking from ${booking.status} to ${nextStatus}.`
+    }
+  }
+
+  const cleanReason =
+    typeof reason === 'string'
+      ? reason.trim().slice(0, MAX_CANCELLATION_REASON_LENGTH)
+      : ''
+
+  if (
+    (nextStatus === BOOKING_STATUS.REJECTED ||
+      nextStatus === BOOKING_STATUS.CANCELLED) &&
+    !cleanReason
+  ) {
+    return {
+      ok: false,
+      code: 'REASON_REQUIRED',
+      error: `A reason is required when marking a booking as ${nextStatus}.`
+    }
+  }
+
+  const updatedBooking = {
+    ...booking,
+    status: nextStatus,
+    updatedAt: now.toISOString(),
+    ...(nextStatus === BOOKING_STATUS.REJECTED
+      ? { rejectionReason: cleanReason }
+      : {}),
+    ...(nextStatus === BOOKING_STATUS.CANCELLED
+      ? { cancellationReason: cleanReason, cancelledAt: now.toISOString() }
+      : {})
   }
 
   const nextBookings = [...bookings]

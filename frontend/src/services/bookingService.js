@@ -1,15 +1,9 @@
-// Application-level service layer for customer bookings and availability.
+// Application-level service layer for customer and provider bookings and availability.
 // All methods are asynchronous so pages already use async/await.
 //
 // Currently backed by localStorage mock logic in `src/mock/bookingMock.js`.
 // When integrating the Spring Boot backend, replace these implementations with
-// `apiClient` calls using `BOOKING_ENDPOINTS`:
-//   - getAvailableSlots         -> apiClient.get(`${BOOKING_ENDPOINTS.availability(serviceId)}?date=...`)
-//   - createBooking             -> apiClient.post(BOOKING_ENDPOINTS.create, payload)
-//   - getBookingById            -> apiClient.get(BOOKING_ENDPOINTS.detail(bookingId))
-//   - getBookingByIdForCustomer -> apiClient.get(BOOKING_ENDPOINTS.detail(bookingId))
-//   - getBookingsForCustomer    -> apiClient.get(BOOKING_ENDPOINTS.myBookings)
-//   - cancelBookingByCustomer   -> apiClient.post(BOOKING_ENDPOINTS.cancel(bookingId), { reason })
+// `apiClient` calls using `BOOKING_ENDPOINTS` / `PROVIDER_ENDPOINTS`.
 
 import {
   CUSTOMER_CANCELLABLE_STATUSES,
@@ -20,7 +14,10 @@ import {
   mockGetAvailableSlots,
   mockGetBookingById,
   mockGetBookingByIdForCustomer,
-  mockGetBookingsForCustomer
+  mockGetBookingsForCustomer,
+  mockGetBookingsForProvider,
+  mockUpdateBookingStatusByProvider,
+  PROVIDER_ALLOWED_TRANSITIONS
 } from '../mock/bookingMock'
 
 export const bookingService = {
@@ -34,6 +31,10 @@ export const bookingService = {
 
   canCustomerCancel(status) {
     return CUSTOMER_CANCELLABLE_STATUSES.has(status)
+  },
+
+  getAllowedProviderTransitions(status) {
+    return PROVIDER_ALLOWED_TRANSITIONS[status] || []
   },
 
   async getAvailableSlots({ serviceId, date }) {
@@ -58,5 +59,23 @@ export const bookingService = {
 
   async cancelBookingByCustomer({ bookingId, customerId, reason = '' }) {
     return mockCancelBookingByCustomer({ bookingId, customerId, reason })
+  },
+
+  async getBookingsForProvider(providerId) {
+    return mockGetBookingsForProvider(providerId)
+  },
+
+  async updateBookingStatusByProvider({
+    bookingId,
+    providerId,
+    nextStatus,
+    reason = ''
+  }) {
+    return mockUpdateBookingStatusByProvider({
+      bookingId,
+      providerId,
+      nextStatus,
+      reason
+    })
   }
 }
