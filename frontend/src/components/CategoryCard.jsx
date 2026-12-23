@@ -1,4 +1,6 @@
-function CategoryCard({ name, image, description, onExplore }) {
+import { Link } from 'react-router-dom'
+
+function CategoryCard({ name, image, description, to, onExplore }) {
   return (
     <div className="bg-white border border-border rounded-xl overflow-hidden hover:border-primary/30 transition-colors flex flex-col">
       <img
@@ -14,13 +16,22 @@ function CategoryCard({ name, image, description, onExplore }) {
           {description}
         </p>
 
-        <button
-          type="button"
-          onClick={onExplore}
-          className="text-primary text-sm font-semibold mt-5 self-start hover:text-primary-dark transition-colors"
-        >
-          Explore →
-        </button>
+        {to ? (
+          <Link
+            to={to}
+            className="text-primary text-sm font-semibold mt-5 self-start hover:text-primary-dark transition-colors"
+          >
+            Explore →
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={onExplore}
+            className="text-primary text-sm font-semibold mt-5 self-start hover:text-primary-dark transition-colors"
+          >
+            Explore →
+          </button>
+        )}
       </div>
     </div>
   )

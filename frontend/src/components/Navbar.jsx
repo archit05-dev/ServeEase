@@ -58,13 +58,9 @@ function Navbar() {
           <Link to="/" className="hover:text-primary transition-colors">
             Home
           </Link>
-          <button
-            type="button"
-            onClick={() => handleSectionLink('services')}
-            className="hover:text-primary transition-colors"
-          >
+          <Link to="/services" className="hover:text-primary transition-colors">
             Services
-          </button>
+          </Link>
           <button
             type="button"
             onClick={() => handleSectionLink('how-it-works')}
@@ -147,13 +143,13 @@ function Navbar() {
             >
               Home
             </Link>
-            <button
-              type="button"
-              onClick={() => handleSectionLink('services')}
-              className="text-left hover:text-primary transition-colors"
+            <Link
+              to="/services"
+              onClick={() => setMenuOpen(false)}
+              className="hover:text-primary transition-colors"
             >
               Services
-            </button>
+            </Link>
             <button
               type="button"
               onClick={() => handleSectionLink('how-it-works')}

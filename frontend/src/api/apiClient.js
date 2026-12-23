@@ -21,6 +21,11 @@ export const AUTH_ENDPOINTS = {
   me: '/api/auth/me'
 }
 
+export const SERVICE_ENDPOINTS = {
+  list: '/api/services',
+  detail: (id) => `/api/services/${encodeURIComponent(id)}`
+}
+
 export class ApiError extends Error {
   constructor(message, { status = 0, data = null } = {}) {
     super(message)

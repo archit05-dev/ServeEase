@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Button from '../components/Button'
@@ -8,21 +8,25 @@ import CategoryCard from '../components/CategoryCard'
 const CATEGORIES = [
   {
     name: 'Plumbing',
+    categoryParam: 'Plumbing',
     image: '/plumbing.png',
     description: 'Find trusted plumbing professionals for leaks, repairs, and installations.'
   },
   {
     name: 'Electrical',
+    categoryParam: 'Electrical',
     image: '/electrical.png',
     description: 'Get reliable electrical assistance for wiring, fixtures, and inspections.'
   },
   {
     name: 'Cleaning',
+    categoryParam: 'Cleaning',
     image: '/cleaning.png',
     description: 'Keep your home fresh and spotless with vetted cleaning specialists.'
   },
   {
     name: 'Other Services',
+    categoryParam: 'Other',
     image: '/other-services.png',
     description: 'Explore additional home maintenance, assembly, and repair services.'
   }
@@ -51,7 +55,6 @@ const HOW_IT_WORKS_STEPS = [
 
 function Home() {
   const location = useLocation()
-  const [selectedCategory, setSelectedCategory] = useState(null)
 
   useEffect(() => {
     if (location.hash) {
@@ -62,13 +65,6 @@ function Home() {
       }
     }
   }, [location.hash])
-
-  const scrollToServices = () => {
-    const element = document.getElementById('services')
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' })
-    }
-  }
 
   return (
     <div className="min-h-screen bg-off-white flex flex-col">
@@ -107,11 +103,7 @@ function Home() {
                 <Button to="/register" variant="primary" size="md">
                   Get Started
                 </Button>
-                <Button
-                  variant="secondary"
-                  size="md"
-                  onClick={scrollToServices}
-                >
+                <Button to="/services" variant="secondary" size="md">
                   Explore Services
                 </Button>
               </div>
@@ -121,13 +113,18 @@ function Home() {
 
         {/* Categories Section */}
         <section id="services" className="max-w-7xl mx-auto px-6 md:px-8 pb-20 scroll-mt-24">
-          <div className="mb-8">
-            <h2 className="text-2xl md:text-3xl font-bold text-charcoal">
-              Explore our services
-            </h2>
-            <p className="text-muted mt-2">
-              Find the right professional for your needs.
-            </p>
+          <div className="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+            <div>
+              <h2 className="text-2xl md:text-3xl font-bold text-charcoal">
+                Explore our services
+              </h2>
+              <p className="text-muted mt-2">
+                Find the right professional for your needs.
+              </p>
+            </div>
+            <Button to="/services" variant="secondary" size="sm">
+              View all services →
+            </Button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -137,33 +134,10 @@ function Home() {
                 name={category.name}
                 image={category.image}
                 description={category.description}
-                onExplore={() => setSelectedCategory(category.name)}
+                to={`/services?category=${encodeURIComponent(category.categoryParam)}`}
               />
             ))}
           </div>
-
-          {selectedCategory && (
-            <div className="mt-6 rounded-xl border border-primary/20 bg-sage px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <p className="text-sm text-charcoal">
-                <span className="font-semibold">{selectedCategory}</span> service listings are coming soon. Create a free account now to get started.
-              </p>
-              <div className="flex items-center gap-4 shrink-0">
-                <Link
-                  to="/register"
-                  className="text-sm font-semibold text-primary hover:underline"
-                >
-                  Create account
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setSelectedCategory(null)}
-                  className="text-sm text-muted hover:text-charcoal transition-colors"
-                >
-                  Dismiss
-                </button>
-              </div>
-            </div>
-          )}
         </section>
 
         {/* How It Works Section */}
