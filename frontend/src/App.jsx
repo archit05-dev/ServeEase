@@ -5,6 +5,8 @@ import Register from './pages/Register'
 import Services from './pages/Services'
 import ServiceDetail from './pages/ServiceDetail'
 import BookService from './pages/BookService'
+import CustomerDashboard from './pages/CustomerDashboard'
+import CustomerBookingDetail from './pages/CustomerBookingDetail'
 import NotFound from './pages/NotFound'
 
 function App() {
@@ -15,6 +17,11 @@ function App() {
         <Route path="/services" element={<Services />} />
         <Route path="/services/:id" element={<ServiceDetail />} />
         <Route path="/book/:serviceId" element={<BookService />} />
+        <Route path="/dashboard" element={<CustomerDashboard />} />
+        <Route
+          path="/dashboard/bookings/:bookingId"
+          element={<CustomerBookingDetail />}
+        />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="*" element={<NotFound />} />

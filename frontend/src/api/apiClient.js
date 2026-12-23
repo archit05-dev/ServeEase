@@ -31,7 +31,8 @@ export const BOOKING_ENDPOINTS = {
     `/api/services/${encodeURIComponent(serviceId)}/availability`,
   create: '/api/bookings',
   detail: (id) => `/api/bookings/${encodeURIComponent(id)}`,
-  myBookings: '/api/bookings/me'
+  myBookings: '/api/bookings/me',
+  cancel: (id) => `/api/bookings/${encodeURIComponent(id)}/cancel`
 }
 
 export class ApiError extends Error {

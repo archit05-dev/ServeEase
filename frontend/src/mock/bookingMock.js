@@ -23,6 +23,32 @@ export const BLOCKING_STATUSES = new Set([
   BOOKING_STATUS.IN_PROGRESS
 ])
 
+export const CUSTOMER_CANCELLABLE_STATUSES = new Set([
+  BOOKING_STATUS.REQUESTED,
+  BOOKING_STATUS.ACCEPTED
+])
+
+const MAX_CANCELLATION_REASON_LENGTH = 250
+
+function enrichBooking(booking) {
+  const service = getMockServiceById(booking.serviceId)
+  const provider = getMockProviderById(booking.providerId)
+
+  return {
+    ...booking,
+    serviceName: service?.name || 'Service',
+    serviceCategory: service?.category || '',
+    serviceImage: service?.image || '/other-services.png',
+    serviceDescription: service?.shortDescription || '',
+    duration: service?.duration || '',
+    durationMinutes: service?.durationMinutes || 0,
+    location: service?.location || '',
+    providerName: provider?.name || service?.providerName || 'Service Provider',
+    providerExperience: provider?.experience || '',
+    providerRating: provider?.rating ?? null
+  }
+}
+
 export function formatDateKey(date = new Date()) {
   const year = date.getFullYear()
   const month = String(date.getMonth() + 1).padStart(2, '0')
@@ -322,12 +348,132 @@ export function mockGetBookingById(bookingId) {
     return null
   }
   const booking = readBookings().find((item) => item.id === bookingId)
-  return booking || null
+  return booking ? enrichBooking(booking) : null
 }
 
 export function mockGetBookingsForCustomer(customerId) {
   if (!customerId) {
     return []
   }
-  return readBookings().filter((booking) => booking.customerId === customerId)
+  return readBookings()
+    .filter((booking) => booking.customerId === customerId)
+    .sort((a, b) => {
+      const dateCmp = (b.date || '').localeCompare(a.date || '')
+      if (dateCmp !== 0) return dateCmp
+      return (b.startTime || '').localeCompare(a.startTime || '')
+    })
+    .map(enrichBooking)
+}
+
+export function mockGetBookingByIdForCustomer({ bookingId, customerId }) {
+  if (!customerId) {
+    return {
+      ok: false,
+      code: 'UNAUTHENTICATED',
+      error: 'Please log in to view this booking.'
+    }
+  }
+
+  if (!bookingId) {
+    return {
+      ok: false,
+      code: 'NOT_FOUND',
+      error: 'Booking not found.'
+    }
+  }
+
+  const booking = readBookings().find((item) => item.id === bookingId)
+  if (!booking) {
+    return {
+      ok: false,
+      code: 'NOT_FOUND',
+      error: 'We could not find a booking with that ID.'
+    }
+  }
+
+  if (booking.customerId !== customerId) {
+    return {
+      ok: false,
+      code: 'FORBIDDEN',
+      error: 'You do not have permission to view this booking.'
+    }
+  }
+
+  return {
+    ok: true,
+    booking: enrichBooking(booking)
+  }
+}
+
+export function mockCancelBookingByCustomer({
+  bookingId,
+  customerId,
+  reason = '',
+  now = new Date()
+}) {
+  if (!customerId) {
+    return {
+      ok: false,
+      code: 'UNAUTHENTICATED',
+      error: 'Please log in to cancel this booking.'
+    }
+  }
+
+  if (!bookingId) {
+    return {
+      ok: false,
+      code: 'NOT_FOUND',
+      error: 'Booking not found.'
+    }
+  }
+
+  const bookings = readBookings()
+  const index = bookings.findIndex((item) => item.id === bookingId)
+
+  if (index === -1) {
+    return {
+      ok: false,
+      code: 'NOT_FOUND',
+      error: 'We could not find a booking with that ID.'
+    }
+  }
+
+  const booking = bookings[index]
+
+  if (booking.customerId !== customerId) {
+    return {
+      ok: false,
+      code: 'FORBIDDEN',
+      error: 'You do not have permission to cancel this booking.'
+    }
+  }
+
+  if (!CUSTOMER_CANCELLABLE_STATUSES.has(booking.status)) {
+    return {
+      ok: false,
+      code: 'INVALID_TRANSITION',
+      error: `Bookings with status ${booking.status} cannot be cancelled.`
+    }
+  }
+
+  const cleanReason =
+    typeof reason === 'string'
+      ? reason.trim().slice(0, MAX_CANCELLATION_REASON_LENGTH)
+      : ''
+
+  const updatedBooking = {
+    ...booking,
+    status: BOOKING_STATUS.CANCELLED,
+    cancellationReason: cleanReason,
+    cancelledAt: now.toISOString()
+  }
+
+  const nextBookings = [...bookings]
+  nextBookings[index] = updatedBooking
+  writeBookings(nextBookings)
+
+  return {
+    ok: true,
+    booking: enrichBooking(updatedBooking)
+  }
 }
