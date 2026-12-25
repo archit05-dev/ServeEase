@@ -4,12 +4,16 @@ import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Button from '../components/Button'
 import DashboardBookingCard from '../components/DashboardBookingCard'
+import ComplaintStatusBadge from '../components/ComplaintStatusBadge'
+import ComplaintHistoryTimeline from '../components/ComplaintHistoryTimeline'
 import { authService } from '../services/authService'
 import { bookingService } from '../services/bookingService'
+import { complaintService } from '../services/complaintService'
 
 const NAV_ITEMS = [
   { id: 'overview', label: 'Overview' },
   { id: 'bookings', label: 'My Bookings' },
+  { id: 'complaints', label: 'My Complaints' },
   { id: 'profile', label: 'Profile' }
 ]
 
@@ -36,6 +40,11 @@ function CustomerDashboard() {
   const [isLoadingBookings, setIsLoadingBookings] = useState(false)
   const [bookingsError, setBookingsError] = useState('')
 
+  const [complaints, setComplaints] = useState([])
+  const [isLoadingComplaints, setIsLoadingComplaints] = useState(false)
+  const [complaintsError, setComplaintsError] = useState('')
+  const [selectedComplaint, setSelectedComplaint] = useState(null)
+
   const loadBookings = useCallback(async (customerId) => {
     setIsLoadingBookings(true)
     setBookingsError('')
@@ -50,6 +59,28 @@ function CustomerDashboard() {
       setBookings([])
     } finally {
       setIsLoadingBookings(false)
+    }
+  }, [])
+
+  const loadComplaints = useCallback(async (user) => {
+    setIsLoadingComplaints(true)
+    setComplaintsError('')
+
+    try {
+      const res = await complaintService.getComplaintsForCustomer(user)
+      if (!res.ok) {
+        setComplaintsError(res.error)
+        setComplaints([])
+      } else {
+        setComplaints(res.complaints)
+      }
+    } catch (err) {
+      setComplaintsError(
+        err?.message || 'Unable to load your complaints right now.'
+      )
+      setComplaints([])
+    } finally {
+      setIsLoadingComplaints(false)
     }
   }, [])
 
@@ -75,7 +106,7 @@ function CustomerDashboard() {
       setAuthChecked(true)
 
       if (user.accountType === 'CUSTOMER') {
-        await loadBookings(user.id)
+        await Promise.all([loadBookings(user.id), loadComplaints(user)])
       }
     }
 
@@ -84,7 +115,7 @@ function CustomerDashboard() {
     return () => {
       cancelled = true
     }
-  }, [navigate, location.pathname, loadBookings])
+  }, [navigate, location.pathname, loadBookings, loadComplaints])
 
   const stats = useMemo(() => {
     const total = bookings.length
@@ -443,6 +474,162 @@ function CustomerDashboard() {
                   <div className="space-y-4">
                     {filteredBookings.map((booking) => (
                       <DashboardBookingCard key={booking.id} booking={booking} />
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
+
+            {activeSection === 'complaints' && (
+              <section className="space-y-6">
+                <div>
+                  <h1 className="text-2xl sm:text-3xl font-bold text-charcoal">
+                    My Complaints
+                  </h1>
+                  <p className="text-sm text-muted mt-1">
+                    Track the status and administrator responses for complaints
+                    submitted on completed, cancelled, or rejected bookings.
+                  </p>
+                </div>
+
+                {selectedComplaint && (
+                  <div className="bg-white border border-primary/25 rounded-2xl p-6 space-y-5">
+                    <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-border">
+                      <div>
+                        <p className="text-xs font-mono text-muted">
+                          {selectedComplaint.id} · Booking{' '}
+                          {selectedComplaint.bookingId}
+                        </p>
+                        <h2 className="text-xl font-semibold text-charcoal mt-1">
+                          {selectedComplaint.subject}
+                        </h2>
+                        <p className="text-xs text-muted mt-1">
+                          {selectedComplaint.serviceName} ·{' '}
+                          {selectedComplaint.providerName} ·{' '}
+                          {complaintService.getCategoryLabel(
+                            selectedComplaint.category
+                          )}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <ComplaintStatusBadge
+                          status={selectedComplaint.status}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setSelectedComplaint(null)}
+                          className="text-xs font-medium text-muted hover:text-charcoal"
+                        >
+                          Close
+                        </button>
+                      </div>
+                    </div>
+
+                    <p className="text-sm text-charcoal leading-relaxed">
+                      {selectedComplaint.description}
+                    </p>
+
+                    {selectedComplaint.adminResponse && (
+                      <div className="rounded-xl bg-sage border border-primary/20 p-4 text-sm">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                          Admin Response
+                        </p>
+                        <p className="text-charcoal mt-1.5 leading-relaxed">
+                          {selectedComplaint.adminResponse}
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="pt-2">
+                      <h3 className="text-xs font-semibold uppercase tracking-wider text-muted mb-3">
+                        History
+                      </h3>
+                      <ComplaintHistoryTimeline
+                        history={selectedComplaint.history}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {isLoadingComplaints ? (
+                  <div className="space-y-3 animate-pulse">
+                    {[1, 2].map((i) => (
+                      <div key={i} className="h-28 bg-sage rounded-xl" />
+                    ))}
+                  </div>
+                ) : complaintsError ? (
+                  <div
+                    role="alert"
+                    className="rounded-xl border border-red-200 bg-red-50 p-6 text-center"
+                  >
+                    <p className="text-sm text-red-700">{complaintsError}</p>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="mt-4"
+                      onClick={() => loadComplaints(currentUser)}
+                    >
+                      Try again
+                    </Button>
+                  </div>
+                ) : complaints.length === 0 ? (
+                  <div className="bg-white border border-border rounded-2xl p-12 text-center">
+                    <h2 className="text-lg font-semibold text-charcoal">
+                      No complaints submitted
+                    </h2>
+                    <p className="text-sm text-muted mt-2 max-w-md mx-auto">
+                      If you experience an issue with a completed, cancelled, or
+                      rejected booking, you can raise a complaint from that
+                      booking&apos;s detail page.
+                    </p>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="mt-5"
+                      onClick={() => setActiveSection('bookings')}
+                    >
+                      Go to My Bookings
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {complaints.map((item) => (
+                      <article
+                        key={item.id}
+                        className="bg-white border border-border rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                      >
+                        <div className="space-y-1 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-mono text-xs text-muted">
+                              {item.id}
+                            </span>
+                            <ComplaintStatusBadge status={item.status} />
+                          </div>
+                          <h3 className="text-base font-semibold text-charcoal">
+                            {item.subject}
+                          </h3>
+                          <p className="text-xs text-muted">
+                            {item.serviceName} · Booking {item.bookingId} ·{' '}
+                            {complaintService.getCategoryLabel(item.category)}
+                          </p>
+                          <p className="text-xs text-muted">
+                            Submitted{' '}
+                            {new Date(item.createdAt).toLocaleString('en-IN', {
+                              dateStyle: 'medium',
+                              timeStyle: 'short'
+                            })}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => setSelectedComplaint(item)}
+                          >
+                            View details
+                          </Button>
+                        </div>
+                      </article>
                     ))}
                   </div>
                 )}

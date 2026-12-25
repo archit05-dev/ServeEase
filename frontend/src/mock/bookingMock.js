@@ -547,6 +547,18 @@ export function mockUpdateBookingStatusByProvider({
     }
   }
 
+  if (nextStatus === BOOKING_STATUS.ACCEPTED) {
+    const provider = getMockProviderById(providerId)
+    if (!provider || provider.approvalStatus !== 'APPROVED') {
+      return {
+        ok: false,
+        code: 'PROVIDER_NOT_APPROVED',
+        error:
+          'Only approved providers can accept booking requests.'
+      }
+    }
+  }
+
   const allowed = PROVIDER_ALLOWED_TRANSITIONS[booking.status] || []
   if (!allowed.includes(nextStatus)) {
     return {
@@ -593,4 +605,14 @@ export function mockUpdateBookingStatusByProvider({
     ok: true,
     booking: enrichBooking(updatedBooking)
   }
+}
+
+export function mockGetAllBookings() {
+  return readBookings()
+    .sort((a, b) => {
+      const dateCmp = (b.date || '').localeCompare(a.date || '')
+      if (dateCmp !== 0) return dateCmp
+      return (b.startTime || '').localeCompare(a.startTime || '')
+    })
+    .map(enrichBooking)
 }

@@ -4,12 +4,14 @@ import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Button from '../components/Button'
 import { serviceService } from '../services/serviceService'
+import { authService } from '../services/authService'
 
 function ServiceDetail() {
   const { id } = useParams()
   const [service, setService] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
+  const [currentUser, setCurrentUser] = useState(null)
 
   useEffect(() => {
     let cancelled = false
@@ -19,14 +21,20 @@ function ServiceDetail() {
       setError('')
 
       try {
-        const result = await serviceService.getServiceById(id)
+        const [result, user] = await Promise.all([
+          serviceService.getServiceById(id),
+          authService.getCurrentUser()
+        ])
+
         if (!cancelled) {
           setService(result)
+          setCurrentUser(user)
         }
       } catch (err) {
         if (!cancelled) {
           setError(err?.message || 'Unable to load service details.')
           setService(null)
+          setCurrentUser(null)
         }
       } finally {
         if (!cancelled) {
@@ -210,13 +218,15 @@ function ServiceDetail() {
                 </dl>
 
                 <div className="space-y-3">
-                  <Button
-                    to={`/book/${service.id}`}
-                    variant="primary"
-                    fullWidth
-                  >
-                    Book Now
-                  </Button>
+                  {(!currentUser || currentUser.accountType === 'CUSTOMER') && (
+                    <Button
+                      to={`/book/${service.id}`}
+                      variant="primary"
+                      fullWidth
+                    >
+                      Book Now
+                    </Button>
+                  )}
                   <Button to="/services" variant="secondary" fullWidth>
                     Browse other services
                   </Button>

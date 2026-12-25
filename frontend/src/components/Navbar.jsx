@@ -90,10 +90,22 @@ function Navbar() {
                   Provider Dashboard
                 </Link>
               )}
+              {currentUser.accountType === 'ADMIN' && (
+                <Link
+                  to="/admin/dashboard"
+                  className="text-sm font-medium text-charcoal hover:text-primary transition-colors"
+                >
+                  Admin Dashboard
+                </Link>
+              )}
               <span className="text-sm text-charcoal">
                 Hi, <span className="font-semibold">{currentUser.name.split(' ')[0]}</span>
                 <span className="ml-2 inline-block text-xs px-2.5 py-0.5 rounded-full bg-white border border-border text-muted">
-                  {currentUser.accountType === 'PROVIDER' ? 'Provider' : 'Customer'}
+                  {currentUser.accountType === 'PROVIDER'
+                    ? 'Provider'
+                    : currentUser.accountType === 'ADMIN'
+                      ? 'Admin'
+                      : 'Customer'}
                 </span>
               </span>
               <Button variant="secondary" size="sm" onClick={handleLogout}>
@@ -204,6 +216,17 @@ function Navbar() {
                     onClick={() => setMenuOpen(false)}
                   >
                     Provider Dashboard
+                  </Button>
+                )}
+                {currentUser.accountType === 'ADMIN' && (
+                  <Button
+                    to="/admin/dashboard"
+                    variant="primary"
+                    size="sm"
+                    fullWidth
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    Admin Dashboard
                   </Button>
                 )}
                 <Button variant="secondary" size="sm" fullWidth onClick={handleLogout}>

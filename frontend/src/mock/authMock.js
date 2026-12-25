@@ -21,7 +21,17 @@ function sanitizeUser(user) {
   }
 }
 
+const PUBLIC_ACCOUNT_TYPES = new Set(['CUSTOMER', 'PROVIDER'])
+
 export function mockRegisterUser({ name, email, phone, accountType, password }) {
+  if (!PUBLIC_ACCOUNT_TYPES.has(accountType)) {
+    return {
+      ok: false,
+      code: 'FORBIDDEN_ROLE',
+      error: 'Selected account type is not available for public registration.'
+    }
+  }
+
   const users = readUsers()
   const normalizedEmail = email.trim().toLowerCase()
 
@@ -34,7 +44,7 @@ export function mockRegisterUser({ name, email, phone, accountType, password }) 
   }
 
   const newUser = {
-    id: `mock-${Date.now()}`,
+    id: `mock-${Date.now()}-${Math.floor(Math.random() * 900 + 100)}`,
     name: name.trim(),
     email: normalizedEmail,
     phone: phone.trim(),
@@ -104,4 +114,8 @@ export function mockGetUserById(userId) {
   }
   const matched = readUsers().find((user) => user.id === userId)
   return matched ? sanitizeUser(matched) : null
+}
+
+export function mockGetAllUsers() {
+  return readUsers().map(sanitizeUser)
 }

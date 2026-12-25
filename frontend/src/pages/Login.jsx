@@ -5,6 +5,22 @@ import BrandLogo from '../components/BrandLogo'
 import Button from '../components/Button'
 import FormField from '../components/FormField'
 
+const getDashboardPath = (accountType) => {
+  switch (accountType) {
+    case 'CUSTOMER':
+      return '/dashboard'
+
+    case 'PROVIDER':
+      return '/provider/dashboard'
+
+    case 'ADMIN':
+      return '/admin/dashboard'
+
+    default:
+      return '/'
+  }
+}
+
 function Login() {
   const location = useLocation()
   const navigate = useNavigate()
@@ -94,9 +110,10 @@ function Login() {
       setLoggedInUser(result.user)
       setFormData({ email: '', password: '', remember: false })
 
-      if (redirectTarget) {
-        navigate(redirectTarget, { replace: true })
-      }
+      const destination =
+        redirectTarget || getDashboardPath(result.user.accountType)
+
+      navigate(destination, { replace: true })
     } catch (error) {
       setAuthError(error?.message || 'Unable to log in. Please try again.')
     } finally {
@@ -136,15 +153,21 @@ function Login() {
                 <span className="font-medium text-charcoal">
                   {loggedInUser.accountType === 'PROVIDER'
                     ? 'Service Provider'
-                    : 'Customer'}
+                    : loggedInUser.accountType === 'ADMIN'
+                      ? 'Administrator'
+                      : 'Customer'}
                 </span>{' '}
                 ({loggedInUser.email}).
               </p>
             </div>
 
             <div className="mt-6 flex flex-col gap-3">
-              <Button to="/" variant="primary" fullWidth>
-                Back to Home
+              <Button
+                to={getDashboardPath(loggedInUser.accountType)}
+                variant="primary"
+                fullWidth
+              >
+                Go to Dashboard
               </Button>
               <Button variant="secondary" fullWidth onClick={handleLogout}>
                 Log out

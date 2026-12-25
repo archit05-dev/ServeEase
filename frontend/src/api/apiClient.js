@@ -46,6 +46,29 @@ export const BOOKING_ENDPOINTS = {
   cancel: (id) => `/api/bookings/${encodeURIComponent(id)}/cancel`
 }
 
+export const ADMIN_ENDPOINTS = {
+  overview: '/api/admin/overview',
+  users: '/api/admin/users',
+  providers: '/api/admin/providers',
+  approveProvider: (id) =>
+    `/api/admin/providers/${encodeURIComponent(id)}/approve`,
+  rejectProvider: (id) =>
+    `/api/admin/providers/${encodeURIComponent(id)}/reject`,
+  services: '/api/admin/services',
+  bookings: '/api/admin/bookings'
+}
+
+export const COMPLAINT_ENDPOINTS = {
+  create: '/api/complaints',
+  myComplaints: '/api/complaints/me',
+  detail: (id) => `/api/complaints/${encodeURIComponent(id)}`,
+  byBooking: (bookingId) =>
+    `/api/bookings/${encodeURIComponent(bookingId)}/complaint`,
+  adminList: '/api/admin/complaints',
+  adminStatus: (id) =>
+    `/api/admin/complaints/${encodeURIComponent(id)}/status`
+}
+
 export class ApiError extends Error {
   constructor(message, { status = 0, data = null } = {}) {
     super(message)

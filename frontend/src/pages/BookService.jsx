@@ -87,6 +87,18 @@ function BookService() {
   }, [serviceId])
 
   useEffect(() => {
+    if (isLoadingService) return
+
+    if (!currentUser) return
+
+    if (currentUser.accountType === 'PROVIDER') {
+      navigate('/provider/dashboard', { replace: true })
+    } else if (currentUser.accountType === 'ADMIN') {
+      navigate('/admin/dashboard', { replace: true })
+    }
+  }, [currentUser, isLoadingService, navigate])
+
+  useEffect(() => {
     if (!service || !service.isActive || !selectedDate || confirmedBooking) {
       return
     }
@@ -175,6 +187,16 @@ function BookService() {
 
     if (!currentUser) {
       redirectToLogin()
+      return
+    }
+
+    if (currentUser.accountType !== 'CUSTOMER') {
+      navigate(
+        currentUser.accountType === 'PROVIDER'
+          ? '/provider/dashboard'
+          : '/',
+        { replace: true }
+      )
       return
     }
 

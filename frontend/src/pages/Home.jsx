@@ -36,18 +36,21 @@ const HOW_IT_WORKS_STEPS = [
   {
     step: '01',
     title: 'Choose a service',
+    image: '/step1.png',
     description:
       'Browse local categories like plumbing, electrical, cleaning, and everyday home repairs.'
   },
   {
     step: '02',
     title: 'Pick a time',
+    image: '/step2.png',
     description:
       'Select a convenient date and time slot with a trusted professional in your area.'
   },
   {
     step: '03',
     title: 'Get it done',
+    image: '/step3.png',
     description:
       'Confirm your booking and relax while your local service provider takes care of the job.'
   }
@@ -156,42 +159,70 @@ function Home() {
               {HOW_IT_WORKS_STEPS.map((item) => (
                 <div
                   key={item.step}
-                  className="rounded-xl border border-border bg-off-white p-6"
+                  className="rounded-2xl border border-border bg-off-white overflow-hidden"
                 >
-                  <span className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-sage text-primary text-sm font-bold border border-primary/15">
-                    {item.step}
-                  </span>
-                  <h3 className="text-lg font-semibold text-charcoal mt-5">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm text-muted mt-2 leading-relaxed">
-                    {item.description}
-                  </p>
+                  <div className="h-52 sm:h-52 overflow-hidden">
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+
+                  <div className="p-5">
+                    <span className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-sage text-primary text-sm font-bold border border-primary/15">
+                      {item.step}
+                    </span>
+
+                    <h3 className="text-lg font-semibold text-charcoal mt-4">
+                      {item.title}
+                    </h3>
+
+                    <p className="text-sm text-muted mt-2 leading-relaxed">
+                      {item.description}
+                    </p>
+                  </div>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Bottom CTA Section (kept separate from Footer) */}
+        {/* Bottom CTA Section */}
         <section className="max-w-7xl mx-auto px-6 md:px-8 py-20">
-          <div className="rounded-2xl bg-primary px-8 py-12 md:px-12 md:py-14 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div className="rounded-2xl bg-[#E5EEE7] border border-[#D5E2D8] shadow-sm px-8 py-12 md:px-12 md:py-14 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+
             <div className="max-w-xl">
-              <h2 className="text-2xl md:text-3xl font-bold text-white">
+              <p className="text-primary text-sm font-semibold uppercase tracking-wide mb-3">
+                Get started with ServeEase
+              </p>
+
+              <h2 className="text-2xl md:text-3xl font-bold text-charcoal">
                 Ready to get things done?
               </h2>
-              <p className="text-white/85 mt-3 text-sm md:text-base leading-relaxed">
-                Join ServeEase as a customer to book local pros, or register as a service provider to grow your business.
+
+              <p className="text-muted mt-3 text-sm md:text-base leading-relaxed">
+                Join ServeEase as a customer to book local professionals,
+                or register as a service provider to grow your business.
+              </p>
+
+              <p className="text-xs text-muted mt-5">
+                Explore local services <span className="mx-2">·</span>
+                Choose a convenient time <span className="mx-2">·</span>
+                Get things done
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <Button to="/register" variant="white" size="md">
+
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Button to="/register" variant="primary" size="md">
                 Create Account
               </Button>
-              <Button to="/login" variant="outlineWhite" size="md">
+
+              <Button to="/login" variant="secondary" size="md">
                 Log In
               </Button>
             </div>
+
           </div>
         </section>
       </main>

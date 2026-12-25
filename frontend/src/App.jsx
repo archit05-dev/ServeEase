@@ -8,6 +8,7 @@ import BookService from './pages/BookService'
 import CustomerDashboard from './pages/CustomerDashboard'
 import CustomerBookingDetail from './pages/CustomerBookingDetail'
 import ProviderDashboard from './pages/ProviderDashboard'
+import AdminDashboard from './pages/AdminDashboard'
 import NotFound from './pages/NotFound'
 
 function App() {
@@ -24,6 +25,7 @@ function App() {
           element={<CustomerBookingDetail />}
         />
         <Route path="/provider/dashboard" element={<ProviderDashboard />} />
+        <Route path="/admin/dashboard" element={<AdminDashboard />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="*" element={<NotFound />} />
