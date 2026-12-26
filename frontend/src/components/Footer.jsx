@@ -6,7 +6,7 @@ function Footer() {
 
   return (
     <footer className="bg-white border-t border-border">
-      <div className="max-w-7xl mx-auto px-6 md:px-8 py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-10">
           {/* Brand */}
           <div className="md:col-span-6 max-w-sm">
@@ -76,7 +76,7 @@ function Footer() {
 
       {/* Bottom Bar */}
       <div className="border-t border-border bg-off-white">
-        <div className="max-w-7xl mx-auto px-6 md:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-muted">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-muted">
           <p>© {year} ServeEase. All rights reserved.</p>
           <p>Local service booking made simple.</p>
         </div>

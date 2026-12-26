@@ -55,7 +55,7 @@ function ServiceDetail() {
       <Navbar />
 
       <main className="flex-1">
-        <div className="max-w-7xl mx-auto px-6 md:px-8 py-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-8 sm:py-10">
           <Link
             to="/services"
             className="inline-flex items-center text-sm font-medium text-muted hover:text-primary transition-colors"

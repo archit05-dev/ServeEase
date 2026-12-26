@@ -216,7 +216,7 @@ function CustomerDashboard() {
     <div className="min-h-screen bg-off-white flex flex-col">
       <Navbar />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-6 md:px-8 py-10">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 md:px-8 py-8 sm:py-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Sidebar Navigation */}
           <aside className="lg:col-span-3 bg-white border border-border rounded-2xl p-4 lg:sticky lg:top-24">
@@ -262,7 +262,7 @@ function CustomerDashboard() {
           </aside>
 
           {/* Main Content */}
-          <div className="lg:col-span-9 space-y-6">
+          <div className="lg:col-span-9 min-w-0 space-y-6">
             {activeSection === 'overview' && (
               <>
                 <div className="bg-sage border border-border rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">

@@ -26,6 +26,8 @@ function Button({
 }) {
   const classes = [
     'inline-flex items-center justify-center rounded-lg font-medium transition-colors',
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2',
+    'disabled:opacity-60 disabled:cursor-not-allowed',
     VARIANT_CLASSES[variant] || VARIANT_CLASSES.primary,
     SIZE_CLASSES[size] || SIZE_CLASSES.md,
     fullWidth ? 'w-full' : '',

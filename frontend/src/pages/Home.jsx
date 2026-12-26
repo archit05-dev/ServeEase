@@ -75,8 +75,8 @@ function Home() {
 
       <main className="flex-1">
         {/* Hero Section */}
-        <section className="max-w-7xl mx-auto px-6 md:px-8 py-12 md:py-16">
-          <div className="relative min-h-[440px] md:min-h-[480px] flex items-center rounded-2xl overflow-hidden border border-border">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-8 sm:py-12 md:py-16">
+          <div className="relative min-h-[400px] sm:min-h-[440px] md:min-h-[480px] flex items-center rounded-2xl overflow-hidden border border-border">
             <div
               className="absolute inset-0 bg-cover bg-center"
               style={{
@@ -86,12 +86,12 @@ function Home() {
 
             <div className="absolute inset-0 bg-gradient-to-r from-sage via-sage/85 to-sage/20" />
 
-            <div className="relative z-10 w-full max-w-3xl px-6 py-12 sm:px-10 md:px-12">
+            <div className="relative z-10 w-full max-w-3xl px-5 py-10 sm:px-10 sm:py-12 md:px-12">
               <p className="text-primary font-semibold text-sm mb-4 tracking-wide uppercase">
                 Your local service partner
               </p>
 
-              <h1 className="text-4xl sm:text-5xl md:text-[56px] font-bold text-charcoal leading-tight">
+              <h1 className="text-3xl sm:text-5xl md:text-[56px] font-bold text-charcoal leading-tight">
                 Reliable services.
                 <br />
                 Right at your doorstep.
@@ -115,7 +115,7 @@ function Home() {
         </section>
 
         {/* Categories Section */}
-        <section id="services" className="max-w-7xl mx-auto px-6 md:px-8 pb-20 scroll-mt-24">
+        <section id="services" className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 pb-16 sm:pb-20 scroll-mt-24">
           <div className="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div>
               <h2 className="text-2xl md:text-3xl font-bold text-charcoal">
@@ -145,7 +145,7 @@ function Home() {
 
         {/* How It Works Section */}
         <section id="how-it-works" className="bg-white border-y border-border scroll-mt-20">
-          <div className="max-w-7xl mx-auto px-6 md:px-8 py-20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-16 sm:py-20">
             <div className="max-w-2xl mb-12">
               <p className="text-primary font-semibold text-sm tracking-wide uppercase mb-3">
                 How it works
@@ -189,8 +189,8 @@ function Home() {
         </section>
 
         {/* Bottom CTA Section */}
-        <section className="max-w-7xl mx-auto px-6 md:px-8 py-20">
-          <div className="rounded-2xl bg-[#E5EEE7] border border-[#D5E2D8] shadow-sm px-8 py-12 md:px-12 md:py-14 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-16 sm:py-20">
+          <div className="rounded-2xl bg-[#E5EEE7] border border-[#D5E2D8] shadow-sm px-6 py-10 sm:px-8 sm:py-12 md:px-12 md:py-14 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
 
             <div className="max-w-xl">
               <p className="text-primary text-sm font-semibold uppercase tracking-wide mb-3">

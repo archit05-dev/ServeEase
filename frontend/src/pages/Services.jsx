@@ -110,7 +110,7 @@ function Services() {
       <main className="flex-1">
         {/* Page Header */}
         <section className="bg-sage border-b border-border">
-          <div className="max-w-7xl mx-auto px-6 md:px-8 py-12">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-10 sm:py-12">
             <p className="text-primary font-semibold text-xs uppercase tracking-wider">
               Service Directory
             </p>
@@ -190,7 +190,7 @@ function Services() {
         </section>
 
         {/* Results Section */}
-        <section className="max-w-7xl mx-auto px-6 md:px-8 py-12">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-10 sm:py-12">
           {!isLoading && !error && (
             <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm text-muted">

@@ -475,7 +475,7 @@ function AdminDashboard() {
     <div className="min-h-screen bg-off-white flex flex-col">
       <Navbar />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-6 md:px-8 py-10">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 md:px-8 py-8 sm:py-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Sidebar */}
           <aside className="lg:col-span-3 bg-white border border-border rounded-2xl p-4 lg:sticky lg:top-24">
@@ -534,7 +534,7 @@ function AdminDashboard() {
           </aside>
 
           {/* Main Content */}
-          <div className="lg:col-span-9 space-y-6">
+          <div className="lg:col-span-9 min-w-0 space-y-6">
             {feedback.message && (
               <div
                 role={feedback.type === 'error' ? 'alert' : 'status'}
@@ -961,7 +961,7 @@ function AdminDashboard() {
                 ) : (
                   <div className="bg-white border border-border rounded-2xl overflow-hidden">
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left text-sm">
+                      <table className="w-full min-w-[640px] text-left text-sm">
                         <thead className="bg-off-white border-b border-border text-xs uppercase tracking-wider text-muted">
                           <tr>
                             <th className="px-5 py-3.5 font-semibold">User</th>
@@ -1083,7 +1083,7 @@ function AdminDashboard() {
                 ) : (
                   <div className="bg-white border border-border rounded-2xl overflow-hidden">
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left text-sm">
+                      <table className="w-full min-w-[640px] text-left text-sm">
                         <thead className="bg-off-white border-b border-border text-xs uppercase tracking-wider text-muted">
                           <tr>
                             <th className="px-5 py-3.5 font-semibold">
@@ -1302,7 +1302,7 @@ function AdminDashboard() {
                 ) : (
                   <div className="bg-white border border-border rounded-2xl overflow-hidden">
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left text-sm">
+                      <table className="w-full min-w-[640px] text-left text-sm">
                         <thead className="bg-off-white border-b border-border text-xs uppercase tracking-wider text-muted">
                           <tr>
                             <th className="px-5 py-3.5 font-semibold">
@@ -1724,7 +1724,7 @@ function AdminDashboard() {
                 ) : (
                   <div className="bg-white border border-border rounded-2xl overflow-hidden">
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left text-sm">
+                      <table className="w-full min-w-[640px] text-left text-sm">
                         <thead className="bg-off-white border-b border-border text-xs uppercase tracking-wider text-muted">
                           <tr>
                             <th className="px-5 py-3.5 font-semibold">

@@ -144,7 +144,7 @@ function Register() {
       />
       <div className="absolute inset-0 bg-sage/60" />
 
-      <div className="relative z-10 w-full max-w-lg bg-white rounded-2xl border border-border shadow-sm p-8">
+      <div className="relative z-10 w-full max-w-lg bg-white rounded-2xl border border-border shadow-sm p-6 sm:p-8">
         <BrandLogo />
 
         {registeredUser ? (

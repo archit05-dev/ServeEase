@@ -3,7 +3,7 @@ import Button from '../components/Button'
 function NotFound() {
   return (
     <div className="min-h-screen bg-off-white flex items-center justify-center px-6">
-      <div className="max-w-md w-full bg-white border border-border rounded-2xl p-8 text-center shadow-sm">
+      <div className="max-w-md w-full bg-white border border-border rounded-2xl p-6 sm:p-8 text-center shadow-sm">
         <p className="text-primary text-sm font-semibold uppercase tracking-wide">
           404
         </p>

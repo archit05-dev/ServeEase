@@ -395,7 +395,7 @@ function ProviderDashboard() {
     <div className="min-h-screen bg-off-white flex flex-col">
       <Navbar />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-6 md:px-8 py-10">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 md:px-8 py-8 sm:py-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Sidebar */}
           <aside className="lg:col-span-3 bg-white border border-border rounded-2xl p-4 lg:sticky lg:top-24">
@@ -445,7 +445,7 @@ function ProviderDashboard() {
           </aside>
 
           {/* Main Content */}
-          <div className="lg:col-span-9 space-y-6">
+          <div className="lg:col-span-9 min-w-0 space-y-6">
             {/* Pending Approval Notice */}
             {provider && !isApproved && (
               <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4">

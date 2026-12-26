@@ -27,6 +27,17 @@ function Navbar() {
     }
   }, [location.pathname])
 
+  useEffect(() => {
+    if (!menuOpen) return
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [menuOpen])
+
   const handleSectionLink = (sectionId) => {
     setMenuOpen(false)
 
@@ -50,34 +61,54 @@ function Navbar() {
 
   return (
     <header className="sticky top-0 z-30 bg-sage/95 backdrop-blur-sm border-b border-border">
-      <nav className="max-w-7xl mx-auto flex items-center justify-between px-6 md:px-8 py-4">
+      <nav
+        aria-label="Primary navigation"
+        className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 md:px-8 py-4 gap-4"
+      >
         <BrandLogo onClick={() => setMenuOpen(false)} />
 
         {/* Desktop Links */}
-        <div className="hidden md:flex items-center gap-8 text-sm font-medium text-charcoal">
-          <Link to="/" className="hover:text-primary transition-colors">
+        <div className="hidden md:flex items-center gap-5 lg:gap-8 text-sm font-medium text-charcoal">
+          <Link
+            to="/"
+            aria-current={location.pathname === '/' ? 'page' : undefined}
+            className={`hover:text-primary transition-colors whitespace-nowrap ${
+              location.pathname === '/' ? 'text-primary' : ''
+            }`}
+          >
             Home
           </Link>
-          <Link to="/services" className="hover:text-primary transition-colors">
+          <Link
+            to="/services"
+            aria-current={
+              location.pathname.startsWith('/services') ? 'page' : undefined
+            }
+            className={`hover:text-primary transition-colors whitespace-nowrap ${
+              location.pathname.startsWith('/services') ? 'text-primary' : ''
+            }`}
+          >
             Services
           </Link>
           <button
             type="button"
             onClick={() => handleSectionLink('how-it-works')}
-            className="hover:text-primary transition-colors"
+            className="hover:text-primary transition-colors whitespace-nowrap"
           >
             How it works
           </button>
         </div>
 
         {/* Desktop Actions */}
-        <div className="hidden md:flex items-center gap-4">
+        <div className="hidden md:flex items-center gap-3 lg:gap-4 shrink-0">
           {currentUser ? (
             <>
               {currentUser.accountType === 'CUSTOMER' && (
                 <Link
                   to="/dashboard"
-                  className="text-sm font-medium text-charcoal hover:text-primary transition-colors"
+                  aria-current={
+                    location.pathname.startsWith('/dashboard') ? 'page' : undefined
+                  }
+                  className="text-sm font-medium text-charcoal hover:text-primary transition-colors whitespace-nowrap"
                 >
                   Dashboard
                 </Link>
@@ -85,7 +116,10 @@ function Navbar() {
               {currentUser.accountType === 'PROVIDER' && (
                 <Link
                   to="/provider/dashboard"
-                  className="text-sm font-medium text-charcoal hover:text-primary transition-colors"
+                  aria-current={
+                    location.pathname.startsWith('/provider') ? 'page' : undefined
+                  }
+                  className="text-sm font-medium text-charcoal hover:text-primary transition-colors whitespace-nowrap"
                 >
                   Provider Dashboard
                 </Link>
@@ -93,12 +127,15 @@ function Navbar() {
               {currentUser.accountType === 'ADMIN' && (
                 <Link
                   to="/admin/dashboard"
-                  className="text-sm font-medium text-charcoal hover:text-primary transition-colors"
+                  aria-current={
+                    location.pathname.startsWith('/admin') ? 'page' : undefined
+                  }
+                  className="text-sm font-medium text-charcoal hover:text-primary transition-colors whitespace-nowrap"
                 >
                   Admin Dashboard
                 </Link>
               )}
-              <span className="text-sm text-charcoal">
+              <span className="hidden lg:inline text-sm text-charcoal whitespace-nowrap">
                 Hi, <span className="font-semibold">{currentUser.name.split(' ')[0]}</span>
                 <span className="ml-2 inline-block text-xs px-2.5 py-0.5 rounded-full bg-white border border-border text-muted">
                   {currentUser.accountType === 'PROVIDER'
@@ -162,7 +199,7 @@ function Navbar() {
 
       {/* Mobile Dropdown */}
       {menuOpen && (
-        <div className="md:hidden border-t border-border bg-white px-6 py-4 space-y-3">
+        <div className="md:hidden border-t border-border bg-white px-4 sm:px-6 py-4 space-y-3">
           <div className="flex flex-col space-y-3 text-sm font-medium text-charcoal">
             <Link
               to="/"
