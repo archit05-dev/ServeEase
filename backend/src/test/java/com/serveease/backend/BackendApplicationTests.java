@@ -1,4 +1,4 @@
-package com.serveease;
+package com.serveease.backend;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
