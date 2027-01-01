@@ -1,9 +1,9 @@
-
 package com.serveease.backend.service;
 
 import com.serveease.backend.dto.auth.AuthResponse;
 import com.serveease.backend.dto.auth.LoginRequest;
 import com.serveease.backend.dto.auth.RegisterRequest;
+import com.serveease.backend.dto.auth.UserProfileResponse;
 import com.serveease.backend.entity.ApprovalStatus;
 import com.serveease.backend.entity.ProviderProfile;
 import com.serveease.backend.entity.Role;
@@ -24,23 +24,25 @@ public class AuthService {
     private final ProviderProfileRepository providerProfileRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final RefreshTokenService refreshTokenService;
 
     public AuthService(
             UserRepository userRepository,
             ProviderProfileRepository providerProfileRepository,
             PasswordEncoder passwordEncoder,
-            JwtService jwtService) {
+            JwtService jwtService,
+            RefreshTokenService refreshTokenService) {
 
         this.userRepository = userRepository;
         this.providerProfileRepository = providerProfileRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.refreshTokenService = refreshTokenService;
     }
 
     @Transactional
-    public AuthResponse register(RegisterRequest request) {
+    public AuthResult register(RegisterRequest request) {
 
-        // Basic input validation.
         if (request.getName() == null || request.getName().isBlank()
                 || request.getEmail() == null || request.getEmail().isBlank()
                 || request.getPhone() == null || request.getPhone().isBlank()
@@ -71,9 +73,7 @@ public class AuthService {
             );
         }
 
-        // Only CUSTOMER and PROVIDER can register publicly.
         Role role;
-
         try {
             role = Role.valueOf(request.getRole().trim().toUpperCase());
         } catch (IllegalArgumentException ex) {
@@ -104,7 +104,6 @@ public class AuthService {
             );
         }
 
-        // Create and save the user.
         User user = new User(
                 request.getName().trim(),
                 email,
@@ -123,10 +122,12 @@ public class AuthService {
             providerProfileRepository.save(profile);
         }
 
-        return buildAuthResponse(savedUser);
+        String refreshToken = refreshTokenService.createRefreshToken(savedUser);
+        return new AuthResult(buildAuthResponse(savedUser), refreshToken);
     }
 
-    public AuthResponse login(LoginRequest request) {
+    @Transactional
+    public AuthResult login(LoginRequest request) {
 
         if (request.getEmail() == null || request.getEmail().isBlank()
                 || request.getPassword() == null
@@ -156,7 +157,50 @@ public class AuthService {
             );
         }
 
-        return buildAuthResponse(user);
+        String refreshToken = refreshTokenService.createRefreshToken(user);
+        return new AuthResult(buildAuthResponse(user), refreshToken);
+    }
+
+    @Transactional(noRollbackFor = ResponseStatusException.class)
+    public AuthResult refresh(String rawRefreshToken) {
+        RefreshTokenService.RotatedToken rotated =
+                refreshTokenService.rotateRefreshToken(rawRefreshToken);
+
+        User user = rotated.getUser();
+        return new AuthResult(
+                buildAuthResponse(user),
+                rotated.getRawRefreshToken()
+        );
+    }
+
+    @Transactional
+    public void logout(String rawRefreshToken) {
+        refreshTokenService.revokeRefreshToken(rawRefreshToken);
+    }
+
+    @Transactional(readOnly = true)
+    public UserProfileResponse getCurrentUserProfile(String email) {
+        if (email == null || email.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Authentication is required"
+            );
+        }
+
+        User user = userRepository.findByEmail(email.trim().toLowerCase())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "Authenticated user not found"
+                ));
+
+        return new UserProfileResponse(
+                user.getId(),
+                user.getName(),
+                user.getEmail(),
+                user.getPhone(),
+                user.getRole().name(),
+                user.getCreatedAt()
+        );
     }
 
     private AuthResponse buildAuthResponse(User user) {
@@ -174,5 +218,23 @@ public class AuthService {
                 user.getEmail(),
                 user.getRole().name()
         );
+    }
+
+    public static class AuthResult {
+        private final AuthResponse response;
+        private final String rawRefreshToken;
+
+        public AuthResult(AuthResponse response, String rawRefreshToken) {
+            this.response = response;
+            this.rawRefreshToken = rawRefreshToken;
+        }
+
+        public AuthResponse getResponse() {
+            return response;
+        }
+
+        public String getRawRefreshToken() {
+            return rawRefreshToken;
+        }
     }
 }
