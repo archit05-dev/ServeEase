@@ -44,6 +44,16 @@ public class User {
     protected User() {
     }
 
+    public User(String name, String email, String phone,
+                String password, Role role) {
+
+        this.name = name;
+        this.email = email;
+        this.phone = phone;
+        this.password = password;
+        this.role = role;
+    }
+
     // Automatically runs when a new user is saved.
     @PrePersist
     protected void onCreate() {

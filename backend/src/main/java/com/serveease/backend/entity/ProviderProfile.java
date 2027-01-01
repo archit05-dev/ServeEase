@@ -15,13 +15,18 @@ public class ProviderProfile {
     @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
 
+    public ProviderProfile(User user) {
+        this.user = user;
+        this.approvalStatus = ApprovalStatus.PENDING;
+    }
+
     @Column(length = 100)
     private String businessName;
 
     @Column(length = 1000)
     private String description;
 
-    @Column(nullable = false, length = 255)
+    @Column(length = 255)
     private String address;
 
     @Enumerated(EnumType.STRING)

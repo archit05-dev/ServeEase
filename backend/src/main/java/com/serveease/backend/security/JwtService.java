@@ -28,7 +28,6 @@ public class JwtService {
         this.accessTokenExpiration = accessTokenExpiration;
     }
 
-    // Generate an access token for an authenticated user
     public String generateAccessToken(String email, String role) {
 
         Date now = new Date();
@@ -45,26 +44,26 @@ public class JwtService {
                 .compact();
     }
 
-    // Extract email from the JWT
     public String extractUsername(String token) {
         return extractAllClaims(token).getSubject();
     }
 
-    // Extract role from the JWT
+
     public String extractRole(String token) {
         return extractAllClaims(token).get("role", String.class);
     }
 
-    // Validate token against the user's email
     public boolean isTokenValid(String token, String email) {
 
-        String tokenEmail = extractUsername(token);
+        Claims claims = extractAllClaims(token);
+        String tokenEmail = claims.getSubject();
 
-        return tokenEmail.equals(email)
-                && extractAllClaims(token).getExpiration().after(new Date());
+        return tokenEmail != null
+                && tokenEmail.equals(email)
+                && claims.getExpiration() != null
+                && claims.getExpiration().after(new Date());
     }
 
-    // Extract all claims after verifying the signature
     private Claims extractAllClaims(String token) {
 
         return Jwts.parser()
@@ -72,5 +71,9 @@ public class JwtService {
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
+    }
+
+    public long getAccessTokenExpiration() {
+        return accessTokenExpiration;
     }
 }
