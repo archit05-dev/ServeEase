@@ -85,4 +85,46 @@ public interface ServiceRepository
             @Param("id") Long id,
             @Param("approvalStatus") ApprovalStatus approvalStatus
     );
+
+    @Query(
+            value = "SELECT s FROM Service s JOIN FETCH s.providerProfile pp",
+            countQuery = "SELECT COUNT(s) FROM Service s"
+    )
+    Page<Service> findAdminAll(Pageable pageable);
+
+    @Query(
+            value = "SELECT s FROM Service s JOIN FETCH s.providerProfile pp " +
+                    "WHERE s.category = :category",
+            countQuery = "SELECT COUNT(s) FROM Service s WHERE s.category = :category"
+    )
+    Page<Service> findAdminByCategory(
+            @Param("category") ServiceCategory category,
+            Pageable pageable
+    );
+
+    @Query(
+            value = "SELECT s FROM Service s JOIN FETCH s.providerProfile pp " +
+                    "WHERE pp.approvalStatus = :approvalStatus",
+            countQuery = "SELECT COUNT(s) FROM Service s JOIN s.providerProfile pp " +
+                    "WHERE pp.approvalStatus = :approvalStatus"
+    )
+    Page<Service> findAdminByApprovalStatus(
+            @Param("approvalStatus") ApprovalStatus approvalStatus,
+            Pageable pageable
+    );
+
+    @Query(
+            value = "SELECT s FROM Service s JOIN FETCH s.providerProfile pp " +
+                    "WHERE s.category = :category AND pp.approvalStatus = :approvalStatus",
+            countQuery = "SELECT COUNT(s) FROM Service s JOIN s.providerProfile pp " +
+                    "WHERE s.category = :category AND pp.approvalStatus = :approvalStatus"
+    )
+    Page<Service> findAdminByCategoryAndApprovalStatus(
+            @Param("category") ServiceCategory category,
+            @Param("approvalStatus") ApprovalStatus approvalStatus,
+            Pageable pageable
+    );
+
+    @Query("SELECT s FROM Service s JOIN FETCH s.providerProfile pp WHERE s.id = :id")
+    Optional<Service> findByIdWithProvider(@Param("id") Long id);
 }

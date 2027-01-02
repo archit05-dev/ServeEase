@@ -52,6 +52,17 @@ public class Complaint {
     protected Complaint() {
     }
 
+    public Complaint(
+            Booking booking,
+            ComplaintCategory category,
+            String description,
+            ComplaintStatus status) {
+        this.booking = booking;
+        this.category = category;
+        this.description = description;
+        this.status = status != null ? status : ComplaintStatus.OPEN;
+    }
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();

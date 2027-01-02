@@ -77,7 +77,7 @@ public class RefreshTokenService {
         }
 
         String tokenHash = hashToken(rawToken.trim());
-        RefreshToken existing = refreshTokenRepository.findByTokenHash(tokenHash)
+        RefreshToken existing = refreshTokenRepository.findByTokenHashForUpdate(tokenHash)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.UNAUTHORIZED,
                         "Invalid refresh token"
@@ -123,7 +123,7 @@ public class RefreshTokenService {
 
         String tokenHash = hashToken(rawToken.trim());
         Optional<RefreshToken> found =
-                refreshTokenRepository.findByTokenHash(tokenHash);
+                refreshTokenRepository.findByTokenHashForUpdate(tokenHash);
 
         if (found.isPresent()) {
             RefreshToken existing = found.get();

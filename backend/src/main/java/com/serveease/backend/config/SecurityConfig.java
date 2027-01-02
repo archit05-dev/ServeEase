@@ -97,11 +97,16 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/bookings").hasRole("CUSTOMER")
                         .requestMatchers(HttpMethod.GET, "/api/bookings/me").hasRole("CUSTOMER")
                         .requestMatchers(HttpMethod.POST, "/api/bookings/*/cancel").hasRole("CUSTOMER")
-                        .requestMatchers(HttpMethod.GET, "/api/bookings/*/complaint").hasRole("CUSTOMER")
+                        .requestMatchers(HttpMethod.GET, "/api/bookings/*/complaint")
+                                .hasAnyRole("CUSTOMER", "ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/bookings/**")
                                 .hasAnyRole("CUSTOMER", "PROVIDER", "ADMIN")
 
-                        // Customer complaint endpoints (admin complaint routes live under /api/admin/**)
+                        // Complaint endpoints (admin complaint routes live under /api/admin/**)
+                        .requestMatchers(HttpMethod.POST, "/api/complaints").hasRole("CUSTOMER")
+                        .requestMatchers(HttpMethod.GET, "/api/complaints/me").hasRole("CUSTOMER")
+                        .requestMatchers(HttpMethod.GET, "/api/complaints/*")
+                                .hasAnyRole("CUSTOMER", "ADMIN")
                         .requestMatchers("/api/complaints/**").hasRole("CUSTOMER")
 
                         .anyRequest().authenticated()

@@ -1,11 +1,16 @@
-
 package com.serveease.backend.security;
 
+import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.MalformedJwtException;
+import io.jsonwebtoken.UnsupportedJwtException;
+import io.jsonwebtoken.security.SecurityException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -18,6 +23,9 @@ import java.io.IOException;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+    private static final Logger log =
+            LoggerFactory.getLogger(JwtAuthenticationFilter.class);
 
     private final JwtService jwtService;
     private final CustomUserDetailsService userDetailsService;
@@ -36,7 +44,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             FilterChain filterChain) throws ServletException, IOException {
 
         String authHeader = request.getHeader("Authorization");
-
 
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
@@ -74,9 +81,29 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 }
             }
 
-        } catch (JwtException | IllegalArgumentException |
-                 UsernameNotFoundException ex) {
-
+        } catch (ExpiredJwtException ex) {
+            SecurityContextHolder.clearContext();
+            log.debug("JWT authentication rejected: expired token on {}", request.getRequestURI());
+        } catch (MalformedJwtException ex) {
+            SecurityContextHolder.clearContext();
+            log.debug("JWT authentication rejected: malformed token on {}", request.getRequestURI());
+        } catch (SecurityException ex) {
+            SecurityContextHolder.clearContext();
+            log.debug("JWT authentication rejected: invalid signature on {}", request.getRequestURI());
+        } catch (UnsupportedJwtException ex) {
+            SecurityContextHolder.clearContext();
+            log.debug("JWT authentication rejected: unsupported token on {}", request.getRequestURI());
+        } catch (JwtException ex) {
+            SecurityContextHolder.clearContext();
+            log.debug("JWT authentication rejected: invalid token ({}) on {}",
+                    ex.getClass().getSimpleName(), request.getRequestURI());
+        } catch (IllegalArgumentException ex) {
+            SecurityContextHolder.clearContext();
+            log.debug("JWT authentication rejected: empty or invalid bearer argument on {}",
+                    request.getRequestURI());
+        } catch (UsernameNotFoundException ex) {
+            SecurityContextHolder.clearContext();
+            log.debug("JWT authentication rejected: user not found on {}", request.getRequestURI());
         }
 
         filterChain.doFilter(request, response);

@@ -65,4 +65,28 @@ public interface BookingRepository
             @Param("newStart") LocalDateTime newStart,
             @Param("newEnd") LocalDateTime newEnd
     );
+
+    @Query(
+            value = "SELECT b FROM Booking b " +
+                    "JOIN FETCH b.customer c " +
+                    "JOIN FETCH b.service s " +
+                    "JOIN FETCH s.providerProfile pp",
+            countQuery = "SELECT COUNT(b) FROM Booking b"
+    )
+    org.springframework.data.domain.Page<Booking> findAdminAll(
+            org.springframework.data.domain.Pageable pageable
+    );
+
+    @Query(
+            value = "SELECT b FROM Booking b " +
+                    "JOIN FETCH b.customer c " +
+                    "JOIN FETCH b.service s " +
+                    "JOIN FETCH s.providerProfile pp " +
+                    "WHERE b.status = :status",
+            countQuery = "SELECT COUNT(b) FROM Booking b WHERE b.status = :status"
+    )
+    org.springframework.data.domain.Page<Booking> findAdminByStatus(
+            @Param("status") BookingStatus status,
+            org.springframework.data.domain.Pageable pageable
+    );
 }

@@ -3,7 +3,9 @@ package com.serveease.backend.controller;
 import com.serveease.backend.dto.booking.BookingResponse;
 import com.serveease.backend.dto.booking.CancelBookingRequest;
 import com.serveease.backend.dto.booking.CreateBookingRequest;
+import com.serveease.backend.dto.complaint.ComplaintResponse;
 import com.serveease.backend.service.BookingService;
+import com.serveease.backend.service.ComplaintService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,9 +21,13 @@ import java.util.List;
 public class BookingController {
 
     private final BookingService bookingService;
+    private final ComplaintService complaintService;
 
-    public BookingController(BookingService bookingService) {
+    public BookingController(
+            BookingService bookingService,
+            ComplaintService complaintService) {
         this.bookingService = bookingService;
+        this.complaintService = complaintService;
     }
 
     @PostMapping
@@ -71,6 +77,19 @@ public class BookingController {
                         requireAuthenticatedEmail(authentication),
                         id,
                         request
+                )
+        );
+    }
+
+    @GetMapping("/{bookingId}/complaint")
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
+    public ResponseEntity<ComplaintResponse> getComplaintByBookingId(
+            Authentication authentication,
+            @PathVariable Long bookingId) {
+        return ResponseEntity.ok(
+                complaintService.getComplaintByBookingId(
+                        requireAuthenticatedEmail(authentication),
+                        bookingId
                 )
         );
     }
