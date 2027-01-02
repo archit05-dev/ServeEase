@@ -29,6 +29,9 @@ public class ProviderProfile {
     @Column(length = 255)
     private String address;
 
+    @Column(name = "slot_interval_minutes")
+    private Integer slotIntervalMinutes = 30;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private ApprovalStatus approvalStatus = ApprovalStatus.PENDING;
@@ -87,6 +90,14 @@ public class ProviderProfile {
 
     public void setAddress(String address) {
         this.address = address;
+    }
+
+    public Integer getSlotIntervalMinutes() {
+        return slotIntervalMinutes;
+    }
+
+    public void setSlotIntervalMinutes(Integer slotIntervalMinutes) {
+        this.slotIntervalMinutes = slotIntervalMinutes;
     }
 
     public ApprovalStatus getApprovalStatus() {

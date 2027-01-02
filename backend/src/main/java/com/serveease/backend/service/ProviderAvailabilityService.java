@@ -6,6 +6,7 @@ import com.serveease.backend.dto.provider.UpdateProviderScheduleRequest;
 import com.serveease.backend.entity.ProviderAvailability;
 import com.serveease.backend.entity.ProviderProfile;
 import com.serveease.backend.repository.ProviderAvailabilityRepository;
+import com.serveease.backend.repository.ProviderProfileRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,14 +25,28 @@ import java.util.Set;
 @Service
 public class ProviderAvailabilityService {
 
+    public static final int DEFAULT_SLOT_INTERVAL_MINUTES = 30;
+    public static final int MIN_SLOT_INTERVAL_MINUTES = 5;
+    public static final int MAX_SLOT_INTERVAL_MINUTES = 240;
+
     private final ProviderProfileService providerProfileService;
+    private final ProviderProfileRepository providerProfileRepository;
     private final ProviderAvailabilityRepository availabilityRepository;
 
     public ProviderAvailabilityService(
             ProviderProfileService providerProfileService,
+            ProviderProfileRepository providerProfileRepository,
             ProviderAvailabilityRepository availabilityRepository) {
         this.providerProfileService = providerProfileService;
+        this.providerProfileRepository = providerProfileRepository;
         this.availabilityRepository = availabilityRepository;
+    }
+
+    public static int resolveSlotInterval(ProviderProfile provider) {
+        Integer interval = provider.getSlotIntervalMinutes();
+        return (interval != null && interval >= MIN_SLOT_INTERVAL_MINUTES)
+                ? interval
+                : DEFAULT_SLOT_INTERVAL_MINUTES;
     }
 
     @Transactional(readOnly = true)
@@ -42,8 +57,10 @@ public class ProviderAvailabilityService {
         List<ProviderAvailability> rows =
                 availabilityRepository.findByProviderProfile_Id(provider.getId());
 
+        int slotInterval = resolveSlotInterval(provider);
+
         if (rows.isEmpty()) {
-            return new ProviderScheduleResponse(false, List.of());
+            return new ProviderScheduleResponse(false, slotInterval, List.of());
         }
 
         List<DailyAvailabilityDto> days = rows.stream()
@@ -51,7 +68,7 @@ public class ProviderAvailabilityService {
                 .map(this::toDto)
                 .toList();
 
-        return new ProviderScheduleResponse(true, days);
+        return new ProviderScheduleResponse(true, slotInterval, days);
     }
 
     @Transactional
@@ -61,9 +78,20 @@ public class ProviderAvailabilityService {
         ProviderProfile provider =
                 providerProfileService.getAuthenticatedProvider(authenticatedEmail);
 
-        // Validate the entire 7-day schedule before performing any database writes.
+        // Validate the entire 7-day schedule and slot interval before any database writes.
         Map<DayOfWeek, DailyAvailabilityDto> validatedDays =
                 validateFullSchedule(request);
+
+        Integer requestedInterval = request.getSlotIntervalMinutes();
+        int targetInterval = requestedInterval != null
+                ? validateSlotInterval(requestedInterval)
+                : resolveSlotInterval(provider);
+
+        if (requestedInterval != null
+                || provider.getSlotIntervalMinutes() == null) {
+            provider.setSlotIntervalMinutes(targetInterval);
+            providerProfileRepository.saveAndFlush(provider);
+        }
 
         List<ProviderAvailability> existingRows =
                 availabilityRepository.findByProviderProfile_Id(provider.getId());
@@ -105,7 +133,20 @@ public class ProviderAvailabilityService {
                 .map(this::toDto)
                 .toList();
 
-        return new ProviderScheduleResponse(true, responseDays);
+        return new ProviderScheduleResponse(true, targetInterval, responseDays);
+    }
+
+    private int validateSlotInterval(Integer interval) {
+        if (interval < MIN_SLOT_INTERVAL_MINUTES
+                || interval > MAX_SLOT_INTERVAL_MINUTES) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Slot interval must be between "
+                            + MIN_SLOT_INTERVAL_MINUTES + " and "
+                            + MAX_SLOT_INTERVAL_MINUTES + " minutes"
+            );
+        }
+        return interval;
     }
 
     private Map<DayOfWeek, DailyAvailabilityDto> validateFullSchedule(

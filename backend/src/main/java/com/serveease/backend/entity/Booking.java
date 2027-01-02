@@ -56,6 +56,25 @@ public class Booking {
     protected Booking() {
     }
 
+    public Booking(
+            User customer,
+            Service service,
+            String serviceName,
+            Integer durationMinutes,
+            BigDecimal price,
+            LocalDateTime startTime,
+            LocalDateTime endTime,
+            BookingStatus status) {
+        this.customer = customer;
+        this.service = service;
+        this.serviceName = serviceName;
+        this.durationMinutes = durationMinutes;
+        this.price = price;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.status = status != null ? status : BookingStatus.REQUESTED;
+    }
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
