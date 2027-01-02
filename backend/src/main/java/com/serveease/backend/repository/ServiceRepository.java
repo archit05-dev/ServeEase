@@ -17,6 +17,8 @@ public interface ServiceRepository
 
     List<Service> findByProviderProfile_Id(Long providerProfileId);
 
+    List<Service> findByProviderProfile_IdOrderByCreatedAtDescIdDesc(Long providerProfileId);
+
     List<Service> findByActiveTrue();
 
     @Query(

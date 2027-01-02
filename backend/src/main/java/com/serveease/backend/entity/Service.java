@@ -44,6 +44,23 @@ public class Service {
     protected Service() {
     }
 
+    public Service(
+            ProviderProfile providerProfile,
+            String name,
+            ServiceCategory category,
+            String description,
+            Integer durationMinutes,
+            BigDecimal price,
+            Boolean active) {
+        this.providerProfile = providerProfile;
+        this.name = name;
+        this.category = category;
+        this.description = description;
+        this.durationMinutes = durationMinutes;
+        this.price = price;
+        this.active = active != null ? active : false;
+    }
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();

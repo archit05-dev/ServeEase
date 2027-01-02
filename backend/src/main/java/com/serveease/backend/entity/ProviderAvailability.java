@@ -40,6 +40,19 @@ public class ProviderAvailability {
     protected ProviderAvailability() {
     }
 
+    public ProviderAvailability(
+            ProviderProfile providerProfile,
+            DayOfWeek dayOfWeek,
+            LocalTime startTime,
+            LocalTime endTime,
+            Boolean dayOff) {
+        this.providerProfile = providerProfile;
+        this.dayOfWeek = dayOfWeek;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.dayOff = dayOff != null ? dayOff : false;
+    }
+
     public Long getId() {
         return id;
     }
